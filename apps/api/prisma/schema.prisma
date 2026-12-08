@@ -1,0 +1,355 @@
+// Student Co-Pilot database schema (PostgreSQL via Prisma ORM)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  ADMIN
+}
+
+enum SkillLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum LearningPace {
+  RELAXED
+  STEADY
+  INTENSIVE
+}
+
+enum CheckpointType {
+  REVISION
+  ASSESSMENT
+}
+
+enum ProjectSource {
+  CURATED
+  AI_GENERATED
+}
+
+enum DocumentType {
+  PDF
+  DOCX
+  TXT
+}
+
+enum QuestionFormat {
+  MCQ
+  SHORT_ANSWER
+  MIXED
+}
+
+enum QuestionType {
+  MCQ
+  SHORT_ANSWER
+}
+
+enum AttemptStatus {
+  IN_PROGRESS
+  SUBMITTED
+}
+
+// Users & auth
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  name         String
+  role         Role      @default(STUDENT)
+  isActive     Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  profile       Profile?
+  skills        UserSkill[]
+  sessions      Session[]
+  roadmaps      Roadmap[]
+  savedProjects SavedProject[]
+  ownedProjects Project[]      @relation("ProjectOwner")
+  documents     QuizDocument[]
+  quizzes       Quiz[]
+  attempts      QuizAttempt[]
+}
+
+/// Opaque session tokens. Only an HMAC-SHA256 of the token (keyed by SESSION_SECRET) is stored.
+model Session {
+  id         String   @id @default(cuid())
+  userId     String
+  tokenHash  String   @unique
+  userAgent  String?
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Profile {
+  id                  String   @id @default(cuid())
+  userId              String   @unique
+  institution         String?
+  program             String?
+  yearOfStudy         Int?
+  bio                 String?
+  learningGoals       String?
+  weeklyHours         Float?
+  interests           String[] @default([])
+  preferredDomains    String[] @default([])
+  onboardingCompleted Boolean  @default(false)
+  /// Last submitted project-recommendation preferences (used to prefill the form).
+  recommendationPrefs Json?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model UserSkill {
+  id        String     @id @default(cuid())
+  userId    String
+  name      String
+  level     SkillLevel
+  createdAt DateTime   @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, name])
+}
+
+// Module 1: roadmaps
+
+model Roadmap {
+  id              String       @id @default(cuid())
+  userId          String
+  title           String
+  goal            String
+  summary         String
+  currentLevel    SkillLevel
+  pace            LearningPace
+  weeklyHours     Float
+  totalWeeks      Float
+  /// Validated form inputs exactly as submitted (RoadmapInput).
+  inputs          Json
+  /// Deterministic corrections applied after AI validation (e.g. duration rescaling).
+  adjustments     String[]     @default([])
+  aiProvider      String
+  aiModel         String
+  sourceProjectId String?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sourceProject Project?       @relation(fields: [sourceProjectId], references: [id], onDelete: SetNull)
+  phases        RoadmapPhase[]
+
+  @@index([userId, createdAt])
+}
+
+model RoadmapPhase {
+  id                    String         @id @default(cuid())
+  roadmapId             String
+  order                 Int
+  title                 String
+  description           String
+  durationWeeks         Float
+  objectives            String[]
+  milestoneTitle        String
+  milestoneDescription  String
+  milestoneCompleted    Boolean        @default(false)
+  milestoneCompletedAt  DateTime?
+  checkpointType        CheckpointType
+  checkpointTitle       String
+  checkpointDescription String
+
+  roadmap Roadmap        @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+  topics  RoadmapTopic[]
+
+  @@unique([roadmapId, order])
+}
+
+model RoadmapTopic {
+  id             String    @id @default(cuid())
+  phaseId        String
+  order          Int
+  title          String
+  description    String
+  estimatedHours Float
+  /// ["subtopic", ...]
+  subtopics      Json      @default("[]")
+  exercise       String?
+  /// [{ title, type, url, curated }]
+  resources      Json      @default("[]")
+  completed      Boolean   @default(false)
+  completedAt    DateTime?
+
+  phase RoadmapPhase @relation(fields: [phaseId], references: [id], onDelete: Cascade)
+
+  @@unique([phaseId, order])
+  @@index([completedAt])
+}
+
+// Module 2: projects
+
+model Project {
+  id               String        @id @default(cuid())
+  slug             String        @unique
+  title            String
+  description      String
+  domain           String
+  difficulty       SkillLevel
+  requiredSkills   String[]
+  estimatedWeeks   Int
+  learningOutcomes String[]
+  techStack        String[]
+  prerequisites    String[]
+  extensions       String[]
+  projectType      String
+  source           ProjectSource @default(CURATED)
+  /// AI-generated ideas belong to the student they were generated for (null = curated catalog entry).
+  ownerId          String?
+  /// AI ideas are kept only once a student saves (accepts) them; unaccepted ones are purged.
+  accepted         Boolean       @default(true)
+  /// The rationale the LLM gave when generating this idea.
+  aiRationale      String?
+  /// Cached sentence embedding of the project text (all-MiniLM-L6-v2, 384 dims).
+  embedding        Float[]       @default([])
+  embeddingModel   String?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  owner    User?          @relation("ProjectOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  savedBy  SavedProject[]
+  roadmaps Roadmap[]
+
+  @@index([source, ownerId])
+  @@index([domain])
+}
+
+model SavedProject {
+  id        String   @id @default(cuid())
+  userId    String
+  projectId String
+  note      String?
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, projectId])
+}
+
+// Module 3: quizzes
+
+/// Uploaded files are parsed in memory and never written to disk. Only the
+/// extracted text is kept (owner-only) so quizzes can show source excerpts.
+model QuizDocument {
+  id          String       @id @default(cuid())
+  userId      String
+  fileName    String
+  fileType    DocumentType
+  sizeBytes   Int
+  pageCount   Int?
+  charCount   Int
+  wordCount   Int
+  truncated   Boolean      @default(false)
+  text        String
+  keyConcepts String[]     @default([])
+  createdAt   DateTime     @default(now())
+
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quizzes Quiz[]
+
+  @@index([userId, createdAt])
+}
+
+model Quiz {
+  id              String         @id @default(cuid())
+  userId          String
+  documentId      String?
+  title           String
+  format          QuestionFormat
+  difficulty      SkillLevel
+  requestedCount  Int
+  keyConcepts     String[]       @default([])
+  generationNotes String[]       @default([])
+  aiProvider      String
+  aiModel         String
+  createdAt       DateTime       @default(now())
+
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  document  QuizDocument?  @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  questions QuizQuestion[]
+  attempts  QuizAttempt[]
+
+  @@index([userId, createdAt])
+}
+
+model QuizQuestion {
+  id            String       @id @default(cuid())
+  quizId        String
+  order         Int
+  type          QuestionType
+  question      String
+  options       String[]     @default([])
+  correctAnswer String
+  explanation   String
+  sourceExcerpt String
+  marks         Int          @default(1)
+
+  quiz    Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  answers QuizAnswer[]
+
+  @@unique([quizId, order])
+}
+
+model QuizAttempt {
+  id          String        @id @default(cuid())
+  quizId      String
+  userId      String
+  status      AttemptStatus @default(IN_PROGRESS)
+  score       Float?
+  maxScore    Float
+  percent     Float?
+  startedAt   DateTime      @default(now())
+  submittedAt DateTime?
+  updatedAt   DateTime      @updatedAt
+
+  quiz    Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  user    User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  answers QuizAnswer[]
+
+  @@index([userId, submittedAt])
+  @@index([quizId, status])
+}
+
+model QuizAnswer {
+  id           String   @id @default(cuid())
+  attemptId    String
+  questionId   String
+  response     String
+  isCorrect    Boolean?
+  marksAwarded Float    @default(0)
+  feedback     String?
+  /// { method, similarity, keywordCoverage, verdict, uncertain }
+  evaluation   Json?
+  updatedAt    DateTime @updatedAt
+
+  attempt  QuizAttempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([attemptId, questionId])
+}

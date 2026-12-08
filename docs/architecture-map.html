@@ -1,0 +1,1581 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Co-Pilot · Architecture Map</title>
+<meta name="description" content="Zoomable, animated engineering map of Student Co-Pilot, built from the code.">
+<style>
+:root{
+  --bg:#f6f5f1; --panel:#ffffff; --panel2:#fbfaf7; --ink:#1c1d21; --ink2:#55585f; --ink3:#8a8d94; --line:#dedbd3; --grid:#e9e6df;
+  --edge:#6b6f78; --hl:#d4500f; --hl-soft:rgba(212,80,15,.10); --hl-glow:rgba(212,80,15,.35); --focus:#1f6feb; --ok:#1d7a46;
+  --z-ui:#e8f0fb; --z-ui-b:#7aa2d6; --z-api:#efeafb; --z-api-b:#9b86d1; --z-eng:#e9f5ee; --z-eng-b:#6cae86;
+  --z-ing:#fdf2e3; --z-ing-b:#d7a253; --z-sto:#f1efe9; --z-sto-b:#a39a87; --z-ext:#fbe9ec; --z-ext-b:#cf7b8a;
+  --z-tool:#eef0f2; --z-tool-b:#9aa1aa; --z-cli:#e6f4f6; --z-cli-b:#5fa7b3;
+  --node:#ffffff; --node-b:#3b3e45; --shadow:rgba(30,25,15,.07); --card-shadow:0 10px 30px -12px rgba(30,25,15,.28), 0 2px 6px rgba(30,25,15,.08);
+  --t-confirmed:#1d7a46; --t-intended:#8a5cf6; --t-dead:#8a8d94; --t-inferred:#c27c0e;
+  --sev-risk:#c2410c; --sev-mismatch:#7c3aed; --sev-dead:#6b7280; --sev-inferred:#b45309; --sev-rule:#be123c;
+  --mono: ui-monospace, "Cascadia Mono", "JetBrains Mono", Consolas, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15161a; --panel:#1d1f24; --panel2:#202227; --ink:#ececef; --ink2:#b3b6bd; --ink3:#7f838c; --line:#33363d; --grid:#202227;
+    --edge:#8d929c; --hl:#ff8a4c; --hl-soft:rgba(255,138,76,.12); --hl-glow:rgba(255,138,76,.40); --focus:#58a6ff; --ok:#4cc38a;
+    --z-ui:#1b2433; --z-ui-b:#4d74a8; --z-api:#231f33; --z-api-b:#7a66b3; --z-eng:#18271f; --z-eng-b:#4d8a65;
+    --z-ing:#2b2316; --z-ing-b:#a87b3a; --z-sto:#24231f; --z-sto-b:#7d7565; --z-ext:#2d1c20; --z-ext-b:#a85b69;
+    --z-tool:#202226; --z-tool-b:#6c727b; --z-cli:#16272a; --z-cli-b:#4a8994;
+    --node:#23252b; --node-b:#9ca0a8; --shadow:rgba(0,0,0,.35); --card-shadow:0 12px 32px -12px rgba(0,0,0,.7), 0 2px 8px rgba(0,0,0,.4);
+    --t-confirmed:#4cc38a; --t-intended:#a78bfa; --t-dead:#80848c; --t-inferred:#f0a830;
+    --sev-risk:#fb923c; --sev-mismatch:#a78bfa; --sev-dead:#9ca3af; --sev-inferred:#fbbf24; --sev-rule:#fb7185;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15161a; --panel:#1d1f24; --panel2:#202227; --ink:#ececef; --ink2:#b3b6bd; --ink3:#7f838c; --line:#33363d; --grid:#202227;
+  --edge:#8d929c; --hl:#ff8a4c; --hl-soft:rgba(255,138,76,.12); --hl-glow:rgba(255,138,76,.40); --focus:#58a6ff; --ok:#4cc38a;
+  --z-ui:#1b2433; --z-ui-b:#4d74a8; --z-api:#231f33; --z-api-b:#7a66b3; --z-eng:#18271f; --z-eng-b:#4d8a65;
+  --z-ing:#2b2316; --z-ing-b:#a87b3a; --z-sto:#24231f; --z-sto-b:#7d7565; --z-ext:#2d1c20; --z-ext-b:#a85b69;
+  --z-tool:#202226; --z-tool-b:#6c727b; --z-cli:#16272a; --z-cli-b:#4a8994;
+  --node:#23252b; --node-b:#9ca0a8; --shadow:rgba(0,0,0,.35); --card-shadow:0 12px 32px -12px rgba(0,0,0,.7), 0 2px 8px rgba(0,0,0,.4);
+  --t-confirmed:#4cc38a; --t-intended:#a78bfa; --t-dead:#80848c; --t-inferred:#f0a830;
+  --sev-risk:#fb923c; --sev-mismatch:#a78bfa; --sev-dead:#9ca3af; --sev-inferred:#fbbf24; --sev-rule:#fb7185;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans)}
+body{display:grid;grid-template-rows:auto 1fr;overflow:hidden}
+header{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--panel);z-index:3}
+header h1{font-size:15px;margin:0 6px 0 0;font-weight:650;letter-spacing:.01em;white-space:nowrap}
+header .grow{flex:1}
+button,select,input{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:5px 10px}
+button{cursor:pointer;transition:border-color 150ms ease, background-color 150ms ease, transform 120ms var(--ease-out)}
+button:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){ button:hover{border-color:var(--ink3)} }
+button.primary{background:var(--hl);border-color:var(--hl);color:#fff;font-weight:600}
+button.ghost{background:transparent}
+button.icon{width:32px;padding:5px 0;text-align:center}
+:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+main{display:grid;grid-template-columns:1fr 400px;min-height:0}
+#stage{position:relative;min-width:0;min-height:0;overflow:hidden;cursor:grab;touch-action:none}
+#stage.dragging{cursor:grabbing}
+svg#canvas{width:100%;height:100%;display:block;user-select:none}
+aside{border-left:1px solid var(--line);background:var(--panel);display:grid;grid-template-rows:auto 1fr;min-height:0}
+.tabs{display:flex;gap:2px;padding:6px 8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tabs button{border:none;border-bottom:2px solid transparent;border-radius:0;background:none;padding:6px 8px;color:var(--ink2)}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--hl);font-weight:600}
+.pane{overflow:auto;padding:12px 14px 40px;min-height:0}
+.pane.enter > *{animation:paneIn 180ms var(--ease-out) both}
+@keyframes paneIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.pane h2{font-size:16px;margin:2px 0 6px}
+.pane h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3);margin:14px 0 4px}
+.pane p{margin:4px 0 8px}
+.kv{display:grid;grid-template-columns:92px 1fr;gap:3px 10px;font-size:13px}
+.kv dt{color:var(--ink3)}
+.kv dd{margin:0;overflow-wrap:anywhere}
+code,.mono{font-family:var(--mono);font-size:12px}
+a.src{font-family:var(--mono);font-size:12px;color:var(--focus);text-decoration:none;overflow-wrap:anywhere}
+a.src:hover{text-decoration:underline}
+a{color:var(--focus)}
+.chip{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid currentColor;font-weight:600;letter-spacing:.02em;white-space:nowrap}
+.chip.confirmed{color:var(--t-confirmed)} .chip.intended{color:var(--t-intended)} .chip.dead{color:var(--t-dead)} .chip.inferred{color:var(--t-inferred)}
+.sev{display:inline-block;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:1px 6px;border-radius:4px;color:#fff}
+.sev.risk{background:var(--sev-risk)} .sev.mismatch{background:var(--sev-mismatch)} .sev.dead{background:var(--sev-dead)} .sev.inferred{background:var(--sev-inferred)} .sev.rule{background:var(--sev-rule)}
+.list{list-style:none;padding:0;margin:0}
+.list li{border:1px solid var(--line);border-radius:9px;padding:8px 10px;margin:0 0 8px;cursor:pointer;transition:border-color 150ms ease, background-color 150ms ease}
+@media (hover:hover) and (pointer:fine){ .list li:hover{border-color:var(--ink3)} }
+.list li.on{border-color:var(--hl);background:var(--hl-soft)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:6px 0}
+.steps li{position:relative;padding:6px 8px 6px 34px;border-radius:7px;cursor:pointer;margin:0 0 2px;transition:background-color 150ms ease}
+@media (hover:hover) and (pointer:fine){ .steps li:hover{background:var(--hl-soft)} }
+.steps li.cur{background:var(--hl-soft);box-shadow:inset 3px 0 0 var(--hl)}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:6px;top:6px;width:20px;height:20px;border-radius:50%;background:var(--hl);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}
+.steps .th{font-size:11px;color:var(--ink3);font-family:var(--mono)}
+.muted{color:var(--ink3)}
+table.ent{border-collapse:collapse;width:100%;font-size:12.5px}
+table.ent td{border-top:1px solid var(--line);padding:4px 4px;vertical-align:top}
+table.ent td:first-child{color:var(--ink3);width:84px}
+.ent-card{border:1px solid var(--line);border-radius:9px;padding:8px 10px;margin:0 0 10px}
+.ent-card h4{margin:0 0 4px;font-size:14px}
+.hint{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--ink3);background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:4px 8px;pointer-events:none;transition:opacity 200ms ease}
+.zoomlvl{position:absolute;right:12px;bottom:10px;font-size:12px;color:var(--ink2);background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:4px 8px;transition:opacity 200ms ease}
+#stage.playing .hint, #stage.playing .zoomlvl{opacity:0}
+
+/* ---------- floating explain card ---------- */
+#explain{position:absolute;left:14px;top:14px;width:min(360px, calc(100% - 28px));max-height:calc(100% - 190px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--card-shadow);padding:12px 14px;z-index:2;
+  opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity 220ms var(--ease-out), transform 220ms var(--ease-out)}
+#explain.show{opacity:1;transform:none;pointer-events:auto}
+#explain.swap .ex-in{animation:paneIn 220ms var(--ease-out) both}
+#explain.min .ex-body{display:none}
+.ex-kicker{font:700 10.5px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--hl);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ex-title{font-size:15px;margin:3px 0 6px;font-weight:650}
+.ex-body p{margin:4px 0 8px;font-size:13px}
+.ex-body .kv{font-size:12.5px;grid-template-columns:96px 1fr}
+.ex-sec{font:700 10.5px var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);margin:10px 0 3px}
+.ex-foot{display:flex;gap:6px;margin-top:8px}
+.ex-foot button{font-size:12px;padding:3px 8px}
+.ex-chips{display:flex;flex-wrap:wrap;gap:5px}
+.ex-chips button{font-size:12px;padding:2px 8px;border-radius:999px}
+.ex-note{font-size:12px;color:var(--ink2);border-left:2px solid var(--t-inferred);padding-left:8px;margin:6px 0}
+
+/* ---------- player ---------- */
+#player{position:absolute;left:50%;bottom:14px;transform:translate(-50%, 8px);width:min(780px, calc(100% - 28px));background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--card-shadow);padding:10px 14px 10px;z-index:2;
+  opacity:0;pointer-events:none;transition:opacity 220ms var(--ease-out), transform 220ms var(--ease-out)}
+#player.show{opacity:1;transform:translate(-50%, 0);pointer-events:auto}
+.pl-top{display:flex;align-items:baseline;gap:10px;min-width:0}
+.pl-kind{font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--hl);white-space:nowrap}
+.pl-now{flex:1;min-width:0;font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-count{font:600 12px var(--mono);color:var(--ink2);white-space:nowrap}
+.pl-track{position:relative;display:flex;justify-content:space-between;align-items:center;margin:10px 4px 8px;height:18px}
+.pl-track::before{content:"";position:absolute;left:6px;right:6px;top:50%;height:2px;margin-top:-1px;background:var(--line);border-radius:2px}
+.pl-fill{position:absolute;left:6px;right:6px;top:50%;height:2px;margin-top:-1px;background:var(--hl);border-radius:2px;transform-origin:left center;transform:scaleX(0);transition:transform 420ms var(--ease-out)}
+.pl-dot{position:relative;width:12px;height:12px;padding:0;border-radius:50%;border:2px solid var(--line);background:var(--panel);transition:transform 160ms var(--ease-out), background-color 200ms ease, border-color 200ms ease}
+.pl-dot.done{background:var(--hl);border-color:var(--hl)}
+.pl-dot.cur{border-color:var(--hl);background:var(--panel);transform:scale(1.45);box-shadow:0 0 0 3px var(--hl-soft)}
+@media (hover:hover) and (pointer:fine){ .pl-dot:hover{transform:scale(1.3)} .pl-dot.cur:hover{transform:scale(1.45)} }
+.pl-ctrls{display:flex;gap:6px;align-items:center;justify-content:center}
+.pl-ctrls button{min-width:36px}
+.pl-ctrls .sp{flex:1}
+.pl-ctrls .keys{font-size:11px;color:var(--ink3)}
+#plPlay{min-width:96px}
+
+/* ---------- SVG ---------- */
+.zone rect{stroke-width:1.5;transition:opacity 300ms ease, stroke-width 300ms ease}
+.zone text.zt{font:700 30px var(--sans);letter-spacing:.01em}
+.zone text.zs{font:13px var(--mono);fill:var(--ink2)}
+.zone text{transition:opacity 260ms var(--ease-out), visibility 260ms}
+.z-ui rect{fill:var(--z-ui);stroke:var(--z-ui-b)} .z-ui text.zt{fill:var(--z-ui-b)}
+.z-api rect{fill:var(--z-api);stroke:var(--z-api-b)} .z-api text.zt{fill:var(--z-api-b)}
+.z-eng rect{fill:var(--z-eng);stroke:var(--z-eng-b)} .z-eng text.zt{fill:var(--z-eng-b)}
+.z-ing rect{fill:var(--z-ing);stroke:var(--z-ing-b)} .z-ing text.zt{fill:var(--z-ing-b)}
+.z-sto rect{fill:var(--z-sto);stroke:var(--z-sto-b)} .z-sto text.zt{fill:var(--z-sto-b)}
+.z-ext rect{fill:var(--z-ext);stroke:var(--z-ext-b)} .z-ext text.zt{fill:var(--z-ext-b)}
+.z-tool rect{fill:var(--z-tool);stroke:var(--z-tool-b);stroke-dasharray:8 6} .z-tool text.zt{fill:var(--z-tool-b)}
+.z-cli rect{fill:var(--z-cli);stroke:var(--z-cli-b)} .z-cli text.zt{fill:var(--z-cli-b)}
+.node{cursor:pointer;transform-box:fill-box;transform-origin:center;transition:opacity 280ms var(--ease-out), visibility 280ms, transform 200ms var(--ease-out)}
+.node rect.shadow{fill:var(--shadow);stroke:none}
+.node rect.box{fill:var(--node);stroke:var(--node-b);stroke-width:1.3;transition:stroke 500ms ease, stroke-width 200ms ease}
+.node rect.halo{fill:none;stroke:var(--hl);stroke-width:2;opacity:0;transform-box:fill-box;transform-origin:center}
+.node.intended rect.box{stroke:var(--t-intended);stroke-dasharray:7 4;stroke-width:1.6}
+.node.inferred rect.box{stroke:var(--t-inferred);stroke-dasharray:2 3;stroke-width:1.8}
+.node.dead rect.box{stroke:var(--t-dead);stroke-dasharray:3 3;opacity:.75}
+.node.dead text{opacity:.6}
+.node rect.bar{stroke:none}
+.node.confirmed rect.bar{fill:var(--t-confirmed)} .node.intended rect.bar{fill:var(--t-intended)} .node.dead rect.bar{fill:var(--t-dead)} .node.inferred rect.bar{fill:var(--t-inferred)}
+.node text.nt{font:650 14px var(--sans);fill:var(--ink)}
+.node text.ns{font:11.5px var(--mono);fill:var(--ink2)}
+.node text.nl{font:11.5px var(--sans);fill:var(--ink2)}
+.node text.ns, .node text.nl{transition:opacity 260ms var(--ease-out), visibility 260ms}
+.node .flagdot{fill:var(--sev-risk)}
+.node .flagtxt{font:700 10px var(--sans);fill:#fff}
+@media (hover:hover) and (pointer:fine){
+  .node:hover{transform:translateY(-2px)}
+  .node:hover rect.box{stroke:var(--focus);stroke-width:2}
+}
+.node.sel rect.box{stroke:var(--focus);stroke-width:3}
+.node.match rect.box{stroke:var(--focus);stroke-width:2.6}
+/* node states (flow player / tour) */
+.node.st-active{transform:scale(1.03)}
+.node.st-active rect.box{stroke:var(--hl);stroke-width:3}
+.node.st-active rect.halo{opacity:.85;animation:ping 1.9s var(--ease-out) infinite}
+.node.st-done rect.box{stroke:var(--ok);stroke-width:2.4}
+.node.stage-on rect.box{stroke:var(--hl);stroke-width:2.2}
+@keyframes ping{0%{transform:scale(1);opacity:.75}75%,100%{transform:scale(1.06);opacity:0}}
+
+.edge path.vis{fill:none;stroke:var(--edge);stroke-width:1.4;opacity:.6;transition:opacity 280ms ease, stroke 280ms ease, stroke-width 200ms ease}
+.edge path.hit{fill:none;stroke:transparent;stroke-width:12px;vector-effect:non-scaling-stroke;cursor:pointer;pointer-events:stroke}
+.edge{transition:opacity 280ms var(--ease-out), visibility 280ms}
+.edge.intended path.vis{stroke-dasharray:9 5}
+.edge.inferred path.vis{stroke-dasharray:2 4}
+.edge.dead path.vis{stroke-dasharray:3 4;opacity:.35}
+.edge text{font:11px var(--sans);fill:var(--ink2);cursor:pointer}
+.edge text, .edge rect.lb{transition:opacity 240ms var(--ease-out), visibility 240ms}
+.edge rect.lb{fill:var(--bg);opacity:.92}
+.edge.nolabel text,.edge.nolabel rect.lb{display:none}
+.edge.near path.vis{opacity:1;stroke:var(--ink2);stroke-width:1.8}
+.edge.esel path.vis{opacity:1;stroke:var(--focus);stroke-width:3}
+/* semantic zoom: Level 1 overlay when zoomed out; node text fades in from Level 2; everything at Level 3 */
+.l1{transition:opacity 320ms var(--ease-out), visibility 320ms;opacity:0;visibility:hidden}
+svg.lod0:not(.flowing):not(.searching):not(.touring) .l1{opacity:1;visibility:visible}
+svg.lod0:not(.flowing):not(.searching):not(.touring) .node,
+svg.lod0:not(.flowing):not(.searching):not(.touring) .edge{opacity:0;visibility:hidden}
+svg.lod0:not(.flowing):not(.searching):not(.touring) .zone text{opacity:0;visibility:hidden}
+svg.lod0:not(.flowing):not(.searching):not(.touring) .zone rect{cursor:zoom-in}
+svg.lod0 .node text.ns, svg.lod0 .node text.nl, svg.lod0 .edge text, svg.lod0 .edge rect.lb,
+svg.lod1 .node text.nl, svg.lod1 .edge text, svg.lod1 .edge rect.lb{opacity:0;visibility:hidden}
+.l1 text{paint-order:stroke;stroke:var(--bg);stroke-width:10px;stroke-linejoin:round}
+.l1 .l1t{font:750 56px var(--sans);letter-spacing:-.01em}
+.l1 .l1s{font:500 42px var(--sans);fill:var(--ink)}
+.l1zone.z-ui .l1t{fill:var(--z-ui-b)} .l1zone.z-api .l1t{fill:var(--z-api-b)} .l1zone.z-eng .l1t{fill:var(--z-eng-b)} .l1zone.z-ing .l1t{fill:var(--z-ing-b)}
+.l1zone.z-sto .l1t{fill:var(--z-sto-b)} .l1zone.z-ext .l1t{fill:var(--z-ext-b)} .l1zone.z-tool .l1t{fill:var(--z-tool-b)} .l1zone.z-cli .l1t{fill:var(--z-cli-b)}
+.l1link path{fill:none;stroke:var(--hl);stroke-width:9;opacity:.9}
+.l1link.inferred path{stroke-dasharray:6 16}
+.l1head{fill:var(--hl)} .hothead{fill:var(--hl)}
+.l1link text{font:700 36px var(--sans);fill:var(--hl)}
+/* flow highlight: unrelated things go quiet */
+svg.flowing .node:not(.inflow), svg.touring .node:not(.stage-on){opacity:.14}
+svg.flowing .edge:not(.inflow):not(.live), svg.touring .edge:not(.stage-on){opacity:.06}
+svg.flowing .zone rect, svg.touring .zone rect{opacity:.55}
+svg.touring .zone.zon rect{opacity:1;stroke-width:3}
+svg.flowing .edge.inflow path.vis, svg.touring .edge.stage-on path.vis{stroke:var(--hl);stroke-width:2.4;opacity:.85;marker-end:url(#arrowHot)}
+svg.flowing .edge.inflow.inferred path.vis, svg.touring .edge.stage-on.inferred path.vis{stroke:var(--t-inferred);marker-end:url(#arrow)}
+svg.flowing .edge.inflow.intended path.vis, svg.touring .edge.stage-on.intended path.vis{stroke:var(--t-intended);marker-end:url(#arrow)}
+.edge.live path.vis{stroke:var(--hl);stroke-width:3.6;opacity:1;marker-end:url(#arrowHot)}
+.edge.live.inferred path.vis{stroke:var(--t-inferred);marker-end:url(#arrow)}
+.edge.live.intended path.vis{stroke:var(--t-intended);marker-end:url(#arrow)}
+svg.flowing .edge.inflow text, svg.touring .edge.stage-on text{fill:var(--hl);font-weight:700}
+svg.flowing.lod0 .edge text, svg.flowing.lod0 .edge rect.lb, svg.flowing.lod0 .node text,
+svg.touring.lod0 .edge text, svg.touring.lod0 .edge rect.lb, svg.touring.lod0 .node text{opacity:0;visibility:hidden}
+svg.searching .node:not(.match){opacity:.25}
+/* particles */
+.pt{pointer-events:none}
+.pt.amb{fill:var(--hl);opacity:.7}
+.pt.amb.inferred{fill:var(--t-inferred)} .pt.amb.intended{fill:var(--t-intended)}
+.pt.near{fill:var(--ink2);opacity:.75}
+.pt.head{fill:var(--hl)}
+.pt.halo{fill:var(--hl);opacity:.2}
+.pt.trail{fill:var(--hl);opacity:.45}
+.pt.hollow{fill:var(--bg);stroke:var(--hl);stroke-width:2px;vector-effect:non-scaling-stroke}
+.pt.hollow.inferred{stroke:var(--t-inferred);stroke-dasharray:2 2} .pt.hollow.intended{stroke:var(--t-intended);stroke-dasharray:3 2}
+.pt.trail.inferred,.pt.halo.inferred{fill:var(--t-inferred)} .pt.trail.intended,.pt.halo.intended{fill:var(--t-intended)}
+/* screen-space overlay: step badges and the "runs on" pill */
+.stepbadge rect{fill:var(--hl)} .stepbadge text{font:700 12px var(--sans);fill:#fff;dominant-baseline:central}
+.stepbadge .bt{display:none} svg.lod0 .stepbadge.cur .bt, svg.lod0:not(.playing-step) .stepbadge.solo .bt{display:inline;font-weight:600}
+.stepbadge.cur rect{fill:var(--ink)} .stepbadge.cur text{fill:var(--bg)}
+.proc{opacity:0;transition:opacity 220ms var(--ease-out)}
+.proc.show{opacity:1}
+.proc rect{fill:var(--panel);stroke:var(--hl);stroke-width:1.2}
+.proc text{font:600 11.5px var(--sans);fill:var(--ink);dominant-baseline:central}
+.proc .spin{fill:none;stroke:var(--hl);stroke-width:2;stroke-dasharray:14 30;stroke-linecap:round;transform-box:fill-box;transform-origin:center;animation:spin 900ms linear infinite}
+.proc .dot{fill:var(--hl)}
+.proc.idle .spin{display:none} .proc:not(.idle) .dot{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{animation:none !important}
+  .node, .node rect.box, .edge, .edge path.vis, .zone rect, .l1, #explain, #player, .pl-fill, .pl-dot{transition-duration:1ms !important}
+  .node.st-active, .node:hover{transform:none}
+  .node.st-active rect.halo{opacity:.85}
+}
+@media (max-width: 900px){
+  main{grid-template-columns:1fr;grid-template-rows:1fr 42%}
+  aside{border-left:none;border-top:1px solid var(--line)}
+  header h1{font-size:14px;width:100%}
+  header label[for="flowSel"], #theme{display:none}
+  #flowSel, #search{flex:1 1 40%;min-width:0;width:auto} header .grow{display:none}
+  .pl-now{display:none} .pl-top{justify-content:space-between}
+  .hint{display:none}
+  #explain{top:8px;left:8px;width:calc(100% - 16px);max-height:42%;padding:8px 10px}
+  #player{bottom:8px;width:calc(100% - 16px);padding:8px 10px}
+  .pl-ctrls .keys{display:none}
+  .pl-dot{width:9px;height:9px}
+}
+/* ---- Student Co-Pilot additions: two more zone kinds and feature lanes ---- */
+:root{ --z-sh:#eef3e6; --z-sh-b:#8aa35a; --z-prov:#f3ecfb; --z-prov-b:#a37bd6; --lane:#cfcac0; }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --z-sh:#1e2617; --z-sh-b:#7f9a52; --z-prov:#261d33; --z-prov-b:#9473c4; --lane:#3a3d44; } }
+:root[data-theme="dark"]{ --z-sh:#1e2617; --z-sh-b:#7f9a52; --z-prov:#261d33; --z-prov-b:#9473c4; --lane:#3a3d44; }
+.z-sh rect{fill:var(--z-sh);stroke:var(--z-sh-b)} .z-sh text.zt{fill:var(--z-sh-b)}
+.z-prov rect{fill:var(--z-prov);stroke:var(--z-prov-b)} .z-prov text.zt{fill:var(--z-prov-b)}
+.l1zone.z-sh .l1t{fill:var(--z-sh-b)} .l1zone.z-prov .l1t{fill:var(--z-prov-b)}
+.lane line{stroke:var(--lane);stroke-width:2;stroke-dasharray:3 9}
+.lane text.lane-t{font:700 15px var(--sans);letter-spacing:.12em;text-transform:uppercase;fill:var(--ink3)}
+.lane text.lane-big{font:750 44px var(--sans);letter-spacing:.06em;text-transform:uppercase;fill:var(--ink3);opacity:0;paint-order:stroke;stroke:var(--bg);stroke-width:8px}
+svg.lod0 .lane text.lane-t{opacity:0} svg.lod0 .lane text.lane-big{opacity:.9}
+svg.lod0 .l1 .l1t{font-size:64px} svg.lod0 .l1 .l1s{font-size:46px}
+svg.flowing .lane text.lane-big, svg.touring .lane text.lane-big{opacity:0}
+
+</style>
+</head>
+<body>
+<header>
+  <h1>Student Co-Pilot · architecture map</h1>
+  <button class="primary" id="startMain" title="Play the roadmap flow from the browser to the local AI and back">▶ What happens when a student asks for a roadmap?</button>
+  <button id="startTour" title="Walk through the whole system">Architecture tour</button>
+  <label class="muted" for="flowSel">Flow</label>
+  <select id="flowSel" aria-label="Highlight one workflow"></select>
+  <input id="search" type="search" placeholder="Find a box, file or route" aria-label="Search boxes" size="20">
+  <span class="grow"></span>
+  <button class="icon" id="zoomOut" title="Zoom out (-)" aria-label="Zoom out">−</button>
+  <button class="icon" id="zoomIn" title="Zoom in (+)" aria-label="Zoom in">+</button>
+  <button id="fit" title="Fit everything (0)">Fit</button>
+  <button id="theme" title="Toggle light / dark">Theme</button>
+</header>
+<main>
+  <div id="stage">
+    <svg id="canvas" class="lod0" aria-label="Architecture canvas"><g id="world"></g><g id="overlay"></g></svg>
+    <div class="hint">Drag to pan · wheel or pinch to zoom · click a box or an arrow · Space plays a flow</div>
+    <div class="zoomlvl" id="zoomlvl"></div>
+    <div id="explain" aria-live="polite"><div class="ex-in"></div></div>
+    <div id="player" role="region" aria-label="Flow player">
+      <div class="pl-top"><span class="pl-kind" id="plKind"></span><span class="pl-now" id="plNow"></span><span class="pl-count" id="plCount"></span><button class="icon ghost" id="plClose" title="Exit (Esc)" aria-label="Exit">✕</button></div>
+      <div class="pl-track" id="plTrack"><div class="pl-fill" id="plFill"></div></div>
+      <div class="pl-ctrls">
+        <span class="keys">Space · ← → · R · Esc</span><span class="sp"></span>
+        <button id="plRestart" title="Restart (R)" aria-label="Restart">⏮</button>
+        <button id="plPrev" title="Previous step (←)" aria-label="Previous step">←</button>
+        <button id="plPlay" class="primary" title="Play / pause (Space)">▶ Play</button>
+        <button id="plNext" title="Next step (→)" aria-label="Next step">→</button>
+        <span class="sp"></span><span class="keys" style="visibility:hidden">Space · ← → · R · Esc</span>
+      </div>
+    </div>
+  </div>
+  <aside>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="details" aria-selected="true">Details</button>
+      <button role="tab" data-tab="flows" aria-selected="false">Flows</button>
+      <button role="tab" data-tab="flags" aria-selected="false">Flags</button>
+      <button role="tab" data-tab="data" aria-selected="false">Data model</button>
+      <button role="tab" data-tab="legend" aria-selected="false">Legend</button>
+    </div>
+    <div class="pane" id="pane"></div>
+  </aside>
+</main>
+<script>
+// Student Co-Pilot architecture map: everything the engine draws. Built from the code in this
+// repository (apps/web, apps/api, packages/shared) as of 25 Oct 2026. build.py checks every
+// [file, line, name] reference below against the source before writing the page.
+window.MAP = (function(){
+const SCOPE = "Built from the code in this repository (`apps/web`, `apps/api`, `packages/shared`) on 25 Oct 2026, branch `redesign`, read-only. Every file:line link was checked against the source when the page was built. Timings come from live runs with the free local model (Ollama, qwen2.5:3b, laptop GTX 1650), as recorded in the README; the cold-start time of the local model was measured during development. The test count is from a run of the API suite on 25 Oct 2026. The SRS and Synopsis were used for intent only; where they and the code differ, the map shows the code and raises a flag.";
+
+const INTRO = `<h2>How to read this map</h2>
+<p>Student Co-Pilot is a web app in three processes: the student's browser, a Next.js server that serves the pages and forwards <code>/api</code>, and one Express API process that owns all logic. The API stores everything in one PostgreSQL database and asks a free local AI model (Ollama, qwen2.5:3b) for roadmaps, project ideas and quiz questions. Sentence embeddings run inside the API process on the CPU.</p>
+<p><button class="primary" data-flow="roadmap" data-play="1">▶ Play: what happens when a student asks for a roadmap?</button> <button data-tour="1">Architecture tour</button></p>
+<h3>Answering "a student does X"</h3>
+<p>Pick a flow in <b>Flows</b> (or the dropdown). Each numbered step says which component receives it, where it runs, what it reads and writes, and how the result gets back to the screen. Click any box for its file and line, route, tables and inputs.</p>
+<h3>Lanes</h3>
+<p>The big middle row is cut into lanes, one per feature: accounts, roadmaps, project ideas, quizzes and the dashboard. Read a lane from left to right: screen, route, service, database or AI.</p>
+<h3>Zoom</h3>
+<p>Zoomed out you see the system (Level 1). Zoom in for file and function names (Level 2), and further for one-line facts and arrow labels (Level 3).</p>
+<h3>Status tags</h3>
+<p><span class="chip confirmed">confirmed</span> <span class="chip intended">intended</span> <span class="chip dead">dead</span> <span class="chip inferred">inferred</span>: see Legend. Orange numbers on boxes count the flags on them (Flags tab).</p>`;
+
+// ---------------------------------------------------------------- geometry
+// Columns of the main row (x, width) and the boxes inside them.
+const COL = {
+  ui:   {x:0,    w:600,  nx:30,   nw:540},
+  api:  {x:680,  w:540,  nx:710,  nw:480},
+  mod:  {x:1300, w:1100, nx:1330, nw:500, bx:1870},
+  db:   {x:2480, w:540,  nx:2510, nw:480},
+  ai:   {x:3100, w:580,  nx:3130, nw:520},
+  prov: {x:3760, w:1020, nx:3790, nw:420, px:4290, pw:460},
+  ext:  {x:4860, w:520,  nx:4890, nw:460},
+};
+const TOP = 0, TOP_H = 330, MAIN = 410, MAIN_H = 2560;
+const LANES_Y = {acc:800, rm:1080, pj:1660, qz:2080, dash:2700};
+
+const ZONES = [
+  {id:"web", kind:"ui", title:"Next.js server", sub:"apps/web · serves pages, forwards /api", x:0, y:TOP, w:600, h:TOP_H,
+   legend:"The web server process. It renders the React pages and forwards every `/api/*` request to the Express API, so the browser only ever talks to one origin.", l1:["pages + /api proxy"]},
+  {id:"cli", kind:"cli", title:"Start-up & config", sub:"apps/api/src/server.ts · config/env.ts", x:680, y:TOP, w:1720, h:TOP_H,
+   legend:"How the API process starts: environment check, database connection, model warm-up and periodic clean-up.", l1:["connect DB, listen on :4000","warm up embeddings + local AI"]},
+  {id:"sh", kind:"sh", title:"Shared package", sub:"packages/shared · used by the web app and the API", x:2480, y:TOP, w:1200, h:TOP_H,
+   legend:"One set of zod schemas and DTO types imported by both the browser and the API, so a form is checked by the same rules on both sides.", l1:["zod schemas · DTO types"]},
+  {id:"tool", kind:"tool", title:"Tooling (not part of the product)", l1t:"Tooling", sub:"tests · dev database · seed", x:3760, y:TOP, w:1620, h:TOP_H,
+   legend:"Used to build and test the product; nothing here runs when students use the app.", l1:["128 tests · dev Postgres · seed"]},
+  {id:"ui", kind:"ui", title:"Browser", sub:"apps/web/src/app · React pages", x:COL.ui.x, y:MAIN, w:COL.ui.w, h:MAIN_H,
+   legend:"The student's screens. All calls go to same-origin `/api` with the session cookie.", l1:["sign in · dashboard","roadmaps · projects","quizzes · results"]},
+  {id:"api", kind:"api", title:"Express API", sub:"apps/api · one Node.js process · :4000", x:COL.api.x, y:MAIN, w:COL.api.w, h:MAIN_H,
+   legend:"Ten routers under `/api`. Every route except sign-in checks the session first; AI routes are rate-limited per student.", l1:["/auth · /roadmaps","/projects · /quizzes","/dashboard /profile"]},
+  {id:"eng", kind:"eng", title:"Services", sub:"apps/api/src/modules · business logic", x:COL.mod.x, y:MAIN, w:COL.mod.w, h:MAIN_H,
+   legend:"Where each feature is decided: roadmap generation and fitting, hybrid recommendation, document extraction, quiz validation and grading.", l1:["roadmap generation","hybrid recommendation","quiz generation · grading"]},
+  {id:"sto", kind:"sto", title:"PostgreSQL", sub:"Prisma · apps/api/prisma/schema.prisma", x:COL.db.x, y:MAIN, w:COL.db.w, h:MAIN_H,
+   legend:"The only store. Uploaded files are never written; only their extracted text is kept, owned by the student.", l1:["users · sessions","roadmaps · projects","quizzes · attempts"]},
+  {id:"ing", kind:"ing", title:"AI & NLP helpers", l1t:"AI & NLP", sub:"apps/api/src/ai · apps/api/src/nlp", x:COL.ai.x, y:MAIN, w:COL.ai.w, h:MAIN_H,
+   legend:"Prompts, the validate-and-retry loop for AI output, sentence embeddings and text tools. Embeddings run on the CPU inside the API process.", l1:["prompts · validation","embeddings (MiniLM)","text tools"]},
+  {id:"prov", kind:"prov", title:"AI providers", sub:"apps/api/src/ai · one is chosen by AI_PROVIDER", x:COL.prov.x, y:MAIN, w:COL.prov.w, h:MAIN_H,
+   legend:"`getAi()` returns the configured provider. Ollama is the free default; Gemini (free tier) and paid APIs are options; the mock is for tests only.", l1:["getAi()","Ollama (default)","Gemini · paid · mock"]},
+  {id:"ext", kind:"ext", title:"Other processes", l1t:"External", sub:"outside the API process", x:COL.ext.x, y:MAIN, w:COL.ext.w, h:MAIN_H,
+   legend:"Ollama runs on the same machine; Gemini and the paid APIs are only used when configured. Hugging Face serves the embedding model files on first start.", l1:["Ollama :11434","Gemini (optional)"]},
+];
+const LANES = [
+  {title:"Accounts", y:LANES_Y.acc}, {title:"Roadmaps", y:LANES_Y.rm}, {title:"Project ideas", y:LANES_Y.pj},
+  {title:"Quizzes", y:LANES_Y.qz}, {title:"Dashboard", y:LANES_Y.dash},
+].map(l => ({...l, x0:0, x1:COL.ext.x + COL.ext.w}));
+
+const N = (id, zone, x, y, w, title, sub, lines, d, tag) => ({id, zone, x, y, w, title, sub, lines, d, tag: tag || "confirmed"});
+const U = COL.ui, A = COL.api, M = COL.mod, D = COL.db, I = COL.ai, P = COL.prov, X = COL.ext;
+
+const NODES = [
+// ---------------- top row ----------------
+N("next_server","web",30,80,540,"Next.js server","apps/web/next.config.ts",
+  ["rewrites /api/* → API_URL (the Express API)","proxyTimeout 600 s, for slow local AI calls","security headers and a CSP on every page","middleware.ts: no session cookie → /login (UX only)"],
+  {what:"Serves the React pages and forwards every `/api/*` request to the Express API, so the browser talks to one origin and the session cookie stays first-party. The redirect in `middleware.ts` only checks that a cookie exists; the API checks the session itself on every request.",
+   files:[["apps/web/next.config.ts",39,"rewrites"],["apps/web/next.config.ts",45,"proxyTimeout"],["apps/web/src/middleware.ts",8,"middleware"]],
+   thread:"Next.js server process (port 3000)"}),
+N("st_main","cli",710,80,520,"server.ts main()","apps/api/src/server.ts:11",
+  ["prisma.$connect(), or exit with a clear message","createApp().listen(PORT), default 4000","warmUpEmbeddings() · warmUpAi()","housekeeping now and every 6 hours"],
+  {what:"Starts the API: connects to PostgreSQL (and stops with a clear message if it cannot), starts listening, then loads the embedding model and the local AI model in the background so the first student does not wait.",
+   files:[["apps/api/src/server.ts",11,"main"],["apps/api/src/server.ts",21,"listen"],["apps/api/src/server.ts",30,"warmUpEmbeddings"],["apps/api/src/server.ts",32,"warmUpAi"]],
+   notes:["The first load of qwen2.5:3b into the laptop GPU took about four minutes during development; after that it stays loaded (`OLLAMA_KEEP_ALIVE`, 30 minutes)."]}),
+N("st_env","cli",1290,80,520,"config/env.ts","zod-checked environment",
+  ["AI_PROVIDER=ollama · AI_MODEL=qwen2.5:3b","RECOMMEND_MIN_SCORE 0.55 · MIN_RESULTS 5","QUIZ_CHUNK_CHARS 4 000 · MAX_SOURCE 48 000","limits: AI 40/h · upload 30/h · sign-in 20/15 min"],
+  {what:"Reads and checks every setting once at start-up with zod; a missing or invalid value stops the server with a message. API keys live only here, on the server.",
+   files:[["apps/api/src/config/env.ts",72,"loadEnv"],["apps/api/src/config/env.ts",54,"RECOMMEND_MIN_SCORE"],["apps/api/src/config/env.ts",65,"RATE_LIMIT_AI_PER_HOUR"]]}),
+N("st_house","cli",1870,80,500,"Housekeeping","apps/api/src/server.ts:35",
+  ["purgeExpiredSessions()","purgeUnacceptedIdeas(): unsaved AI ideas older than 24 h","runs at start-up, then every 6 hours"],
+  {what:"Deletes expired sessions and AI project ideas that nobody saved (or planned a roadmap from) for a day.",
+   files:[["apps/api/src/server.ts",35,"housekeeping"],["apps/api/src/lib/session.ts",37,"purgeExpiredSessions"],["apps/api/src/modules/projects/recommendation.service.ts",273,"purgeUnacceptedIdeas"]],
+   writes:["deletes `Session` rows past `expiresAt`","deletes `Project` rows with `source = AI_GENERATED`, `accepted = false`, older than 24 h"]}),
+N("sh_schemas","sh",2510,80,560,"schemas.ts (zod)","packages/shared/src/schemas.ts",
+  ["roadmapInputSchema · aiRoadmapSchema","recommendationRequestSchema · aiProjectIdeaSchema","quizConfigSchema · aiQuizQuestionSchema","same rules in the browser and the API"],
+  {what:"Every input form and every AI response shape is one zod schema here. The browser uses it for instant form errors; the API uses the same schema to check requests and AI output.",
+   files:[["packages/shared/src/schemas.ts",121,"roadmapInputSchema"],["packages/shared/src/schemas.ts",208,"aiRoadmapSchema"],["packages/shared/src/schemas.ts",246,"recommendationRequestSchema"],["packages/shared/src/schemas.ts",271,"aiProjectIdeaSchema"],["packages/shared/src/schemas.ts",308,"quizConfigSchema"],["packages/shared/src/schemas.ts",322,"aiQuizQuestionSchema"]]}),
+N("sh_types","sh",3130,80,520,"types.ts (DTOs)","packages/shared/src/types.ts",
+  ["RoadmapDetailDTO · RecommendationResultDTO","QuizDetailDTO · AttemptResultDTO","DashboardDTO · UserDTO"],
+  {what:"The JSON shapes the API returns, shared so the pages and the API cannot drift apart.", files:[["packages/shared/src/types.ts",1,""]]}),
+N("tl_tests","tool",3790,80,520,"Vitest suite","apps/api/tests · npm test",
+  ["12 files · 128 tests passing (25 Oct 2026)","the AI is replaced by the mock provider","auth · isolation · roadmaps · quizzes · recommendations"],
+  {what:"Automated tests for the API. They use the deterministic mock provider so results repeat; live runs with Ollama were done by hand.",
+   files:[["apps/api/tests/api/isolation.test.ts",18,"prevents"],["apps/api/tests/api/roadmaps.test.ts",24,"validates"],["apps/api/tests/unit/curriculum.test.ts",94,"drops"]]}),
+N("tl_db","tool",4370,80,520,"Dev database & seed","scripts/dev-postgres.ts · prisma/seed.ts",
+  ["embedded PostgreSQL (nothing to install)","prisma migrate deploy","seed: admin account + curated sample projects"],
+  {what:"Development helpers: an embedded PostgreSQL server, migrations and the seed that creates the admin account and the curated sample project catalog.",
+   files:[["apps/api/scripts/dev-postgres.ts",16,"port"],["apps/api/prisma/seed.ts",1,""],["apps/api/prisma/seed-projects.ts",4,"Curated"]]}),
+
+// ---------------- lane: every request ----------------
+N("ui_shell","ui",U.nx,500,U.nw,"App shell & API client","apps/web/src/lib/api.ts",
+  ["api(): fetch('/api…') with the session cookie","uploadFile(): XHR with an upload progress bar","401 → back to the sign-in screen","metro-map sidebar: Plan · Build · Test lines"],
+  {what:"Every page calls the API through `api()`: same-origin `/api`, cookie sent automatically, errors turned into readable messages. File uploads use `uploadFile()` so the student sees progress.",
+   files:[["apps/web/src/lib/api.ts",30,"api"],["apps/web/src/lib/api.ts",67,"uploadFile"],["apps/web/src/lib/api.ts",25,"onUnauthorized"]],
+   thread:"browser"}),
+N("api_app","api",A.nx,500,A.nw,"createApp()","apps/api/src/app.ts:17",
+  ["helmet · CORS (WEB_ORIGIN only) · JSON ≤ 200 kB","cookie parser · originCheck on writes","ten routers under /api","404 handler → errorHandler (no stack traces)","/api/system/status: AI mode shown in the UI"],
+  {what:"Builds the Express app: security headers, CORS for the web origin only, a 200 kB JSON limit, an Origin check on every write, the routers, and an error handler that sends a code and a plain message, never a stack trace.",
+   files:[["apps/api/src/app.ts",17,"createApp"],["apps/api/src/middleware/security.ts",16,"originCheck"],["apps/api/src/middleware/error-handler.ts",11,"errorHandler"],["apps/api/src/modules/system/system.routes.ts",28,"status"]]}),
+N("api_auth","api",A.nx,660,A.nw,"requireAuth","apps/api/src/middleware/auth.ts:9",
+  ["sc_session cookie → HMAC → Session row","expired → 401 · deactivated → 403","req.auth.userId comes from the session only"],
+  {what:"Runs before every protected route. The user id always comes from the server-side session, never from an id sent by the browser, which is what keeps each student's data private.",
+   files:[["apps/api/src/middleware/auth.ts",9,"requireAuth"],["apps/api/src/middleware/auth.ts",46,"currentUserId"],["apps/api/src/lib/session.ts",10,"hashToken"]],
+   reads:["`Session` by `tokenHash` (with the user)"], errors:"401 UNAUTHORIZED, 403 FORBIDDEN"}),
+N("m_lib","eng",M.nx,500,M.nw,"Errors & responses","apps/api/src/lib · errors.ts, http.ts",
+  ["AppError(status, code, message)","ok(): { ok: true, data } envelope","parse(): zod check → 400 with field messages","client gone? nothing is saved (assertClientConnected)"],
+  {what:"Small shared helpers: one error type with a code the UI understands, one response envelope, request checking with field-level messages, and a check that the student is still waiting before an AI result is saved.",
+   files:[["apps/api/src/lib/errors.ts",14,"badRequest"],["apps/api/src/lib/http.ts",5,"ok"],["apps/api/src/lib/http.ts",18,"assertClientConnected"],["apps/api/src/lib/http.ts",23,"parse"]]}),
+N("db_prisma","sto",D.nx,500,D.nw,"Prisma client","apps/api/src/lib/prisma.ts",
+  ["one PostgreSQL database","11 tables; every row is owned by a user","migrations in apps/api/prisma/migrations"],
+  {what:"The single database connection used by every service. Ownership is checked in every query (`userId` in the `where` clause), not only in the routes.",
+   files:[["apps/api/src/lib/prisma.ts",9,"prisma"],["apps/api/prisma/schema.prisma",63,"User"]]}),
+N("ai_prompts","ing",I.nx,500,I.nw,"prompts.ts","apps/api/src/ai/prompts.ts",
+  ["one system prompt per task","roadmap: topic template + rules, no links","quiz: grounded in the notes, one correct option","grading: compare with the model answer"],
+  {what:"The instructions sent to the AI for each task. The roadmap prompt includes the curated topic template for the student's subject and tells the model not to write links (checked links are added afterwards).",
+   files:[["apps/api/src/ai/prompts.ts",8,"ROADMAP_SYSTEM"],["apps/api/src/ai/prompts.ts",29,"roadmapPrompt"],["apps/api/src/ai/prompts.ts",98,"projectIdeasPrompt"],["apps/api/src/ai/prompts.ts",150,"quizPrompt"],["apps/api/src/ai/prompts.ts",207,"gradingPrompt"]]}),
+
+// ---------------- lane: accounts ----------------
+N("ui_auth","ui",U.nx,850,U.nw,"Sign in · Register","apps/web/src/app/(auth)/login, register",
+  ["form checked with the shared schema","POST /api/auth/login or /register","then → dashboard (or onboarding)"],
+  {what:"The sign-in and registration screens. Passwords are only sent over the same-origin `/api` call; the browser never sees a token (the cookie is HttpOnly).",
+   files:[["apps/web/src/app/(auth)/login/page.tsx",46,"/auth/login"],["apps/web/src/app/(auth)/register/page.tsx",44,"/auth/register"]], thread:"browser"}),
+N("r_auth","api",A.nx,850,A.nw,"/api/auth","modules/auth/auth.routes.ts",
+  ["register · login (limit 20 per 15 min)","logout · me · change-password · account"],
+  {what:"Account routes. Sign-in and registration are rate-limited per email and address to slow down password guessing.",
+   files:[["apps/api/src/modules/auth/auth.routes.ts",8,"register"],["apps/api/src/modules/auth/auth.routes.ts",9,"login"],["apps/api/src/middleware/security.ts",44,"authLimiter"]], route:"POST /api/auth/register · /login · /logout · GET /me"}),
+N("m_auth","eng",M.nx,850,M.nw,"auth.service · sessions","modules/auth/auth.service.ts · lib/session.ts",
+  ["bcrypt (12 rounds); dummy hash keeps timing equal","token: 32 random bytes; only its HMAC is stored","7-day session · HttpOnly · SameSite=Lax"],
+  {what:"Hashes passwords with bcrypt and creates sessions. The cookie holds a random token; the database stores only an HMAC of it, so a database leak does not reveal live sessions.",
+   files:[["apps/api/src/modules/auth/auth.service.ts",11,"register"],["apps/api/src/modules/auth/auth.service.ts",23,"login"],["apps/api/src/lib/session.ts",14,"createSession"],["apps/api/src/lib/session.ts",23,"setSessionCookie"]],
+   writes:["`User` (register)","`Session` (sign-in)"]}),
+N("db_users","sto",D.nx,850,D.nw,"User · Session · Profile","prisma/schema.prisma:63",
+  ["User.passwordHash (bcrypt)","Session.tokenHash · expiresAt · lastSeenAt","Profile preferences · UserSkill"],
+  {what:"Accounts, sessions and the profile used to pre-fill forms (skills, interests, saved recommendation preferences).",
+   files:[["apps/api/prisma/schema.prisma",63,"User"],["apps/api/prisma/schema.prisma",86,"Session"],["apps/api/prisma/schema.prisma",101,"Profile"]]}),
+
+// ---------------- lane: roadmaps ----------------
+N("ui_rm_new","ui",U.nx,1130,U.nw,"New roadmap form","app/(app)/roadmaps/new/page.tsx",
+  ["goal · level · hours · weeks · pace · topics","pre-filled from a project or an old roadmap","POST /api/roadmaps/generate, then waits ~40 s"],
+  {what:"The roadmap form. It can be pre-filled from a project (\"Create learning roadmap for this project\") or from an existing roadmap (regenerate). While the local AI works, the page says so and how long it usually takes.",
+   files:[["apps/web/src/app/(app)/roadmaps/new/page.tsx",96,"fromProject"],["apps/web/src/app/(app)/roadmaps/new/page.tsx",177,"/roadmaps/generate"],["apps/web/src/app/(app)/roadmaps/new/page.tsx",179,"router.push"]], thread:"browser"}),
+N("ui_rm","ui",U.nx,1350,U.nw,"Roadmap page","app/(app)/roadmaps/[id]/page.tsx",
+  ["phases · topics · subtopic chips","checked links marked with a green tick","tick a topic or milestone → PATCH","rename · regenerate · delete"],
+  {what:"Shows the saved plan: each phase with objectives, milestone and checkpoint; each topic with hours, \"what to cover\" chips, a practice task and links. Ticking a topic saves at once and updates progress.",
+   files:[["apps/web/src/app/(app)/roadmaps/[id]/page.tsx",32,"useResource"],["apps/web/src/app/(app)/roadmaps/[id]/page.tsx",57,"PATCH"]], thread:"browser"}),
+N("r_roadmaps","api",A.nx,1130,A.nw,"/api/roadmaps","modules/roadmaps/roadmap.routes.ts",
+  ["requireAuth on every route","POST /generate (AI limit 40 per hour)","GET · PATCH topic or milestone · DELETE","controller checks roadmapInputSchema"],
+  {what:"Roadmap routes. `generate` parses the form with the shared schema (400 with field messages if wrong) before anything else happens, so a bad form never reaches the AI.",
+   files:[["apps/api/src/modules/roadmaps/roadmap.routes.ts",9,"generate"],["apps/api/src/modules/roadmaps/roadmap.controller.ts",11,"generate"],["apps/api/src/middleware/security.ts",54,"aiLimiter"]],
+   route:"POST /api/roadmaps/generate · GET /api/roadmaps/:id · PATCH /api/roadmaps/:id/topics/:topicId"}),
+N("m_rm_svc","eng",M.nx,1130,M.nw,"generateAndSave()","modules/roadmaps/roadmap.service.ts:23",
+  ["checks the source project is visible to this student","AI first; nothing is written if it fails","one transaction: Roadmap → phases → topics"],
+  {what:"Orchestrates a roadmap: checks an optional source project, asks for the plan, and only then writes it in one transaction (replacing the old roadmap when regenerating). If the student has left, nothing is saved.",
+   files:[["apps/api/src/modules/roadmaps/roadmap.service.ts",23,"generateAndSave"],["apps/api/src/modules/roadmaps/roadmap.service.ts",47,"assertClientConnected"]],
+   writes:["`Roadmap`, `RoadmapPhase`, `RoadmapTopic` (one transaction)"]}),
+N("m_progress","eng",M.nx,1350,M.nw,"Progress","modules/roadmaps/roadmap.service.ts:114",
+  ["setTopicCompleted · setMilestoneCompleted","ownership is checked first","computeProgress(): topics, hours and percent"],
+  {what:"Saves a ticked topic or milestone (with the time it was completed, used by the dashboard's weekly chart) and recomputes progress.",
+   files:[["apps/api/src/modules/roadmaps/roadmap.service.ts",114,"setTopicCompleted"],["apps/api/src/modules/roadmaps/roadmap.service.ts",124,"setMilestoneCompleted"],["apps/api/src/modules/roadmaps/roadmap.service.ts",145,"computeProgress"]]}),
+N("m_rm_gen","eng",M.bx,1130,M.nw,"generateRoadmapPlan()","modules/roadmaps/roadmap.generation.ts:94",
+  ["weekly hours · target weeks from the form","detectAreas() → curated topic template","generateStructured(aiRoadmapSchema)","normaliseRoadmap(): fit weeks and hours"],
+  {what:"Turns the form into a plan. It finds the subject, adds that subject's topic template to the prompt, gets a schema-checked plan from the AI, then fixes the time budget deterministically and records every change for the student.",
+   files:[["apps/api/src/modules/roadmaps/roadmap.generation.ts",94,"generateRoadmapPlan"],["apps/api/src/modules/roadmaps/roadmap.generation.ts",99,"detectAreas"],["apps/api/src/modules/roadmaps/roadmap.generation.ts",106,"generateStructured"],["apps/api/src/modules/roadmaps/roadmap.generation.ts",46,"normaliseRoadmap"]],
+   notes:["With a hosted model, a plan that misses the time budget is sent back once with the problems listed. With the local model that retry is skipped (it would double the wait); `normaliseRoadmap` rescales instead."]}),
+N("m_curr","eng",M.bx,1350,M.nw,"curriculum.ts","modules/roadmaps/curriculum.ts",
+  ["11 subject templates (web, DSA, ML, databases…)","69 hand-checked links (MDN, W3Schools, Striver A2Z…)","enrichRoadmap(): subtopics + best links per topic","links to unknown sites are dropped"],
+  {what:"The curated part of a roadmap. Templates guide the AI; afterwards every topic gets up to five checked links chosen by name and subtopic matches, and thin topics get subtopics from the template. Any link the AI invents is kept only if it points to a known learning site.",
+   files:[["apps/api/src/modules/roadmaps/curriculum.ts",24,"AREAS"],["apps/api/src/modules/roadmaps/curriculum.ts",167,"RESOURCES"],["apps/api/src/modules/roadmaps/curriculum.ts",266,"detectAreas"],["apps/api/src/modules/roadmaps/curriculum.ts",339,"resourcesForTopic"],["apps/api/src/modules/roadmaps/curriculum.ts",376,"enrichRoadmap"]]}),
+N("db_rm","sto",D.nx,1350,D.nw,"Roadmap → Phase → Topic","prisma/schema.prisma:135",
+  ["inputs and adjustments kept as JSON","topic: subtopics + resources (with a checked flag)","completed · completedAt per topic"],
+  {what:"A saved roadmap with the form it came from, every automatic adjustment, and per-topic progress.",
+   files:[["apps/api/prisma/schema.prisma",135,"Roadmap"],["apps/api/prisma/schema.prisma",162,"RoadmapPhase"],["apps/api/prisma/schema.prisma",184,"RoadmapTopic"]]}),
+N("ai_struct","ing",I.nx,1130,I.nw,"generateStructured()","apps/api/src/ai/structured.ts:33",
+  ["JSON Schema made from the zod schema","parse → check → retry once with the problems","still broken → AI_INVALID_OUTPUT, nothing saved"],
+  {what:"The validate-and-retry loop for AI output. The provider gets the exact response shape; the answer is parsed and checked; if it fails, the same request goes back once with the list of problems.",
+   files:[["apps/api/src/ai/structured.ts",33,"generateStructured"],["apps/api/src/ai/structured.ts",7,"extractJson"]], errors:"AI_INVALID_OUTPUT with a plain message; nothing is saved"}),
+
+// ---------------- lane: project ideas ----------------
+N("ui_projects","ui",U.nx,1710,U.nw,"Project ideas","app/(app)/projects/page.tsx",
+  ["preferences → POST /recommendations","catalog matches + AI ideas (dashed, labelled)","Generate more ideas · Save","Create learning roadmap for this project"],
+  {what:"The student's skills, interests, domains, level and weeks go in; catalog matches come back with a score breakdown and reasons, plus AI ideas when the catalog is thin. Filters are applied in the browser so changing them does not call the AI again.",
+   files:[["apps/web/src/app/(app)/projects/page.tsx",123,"/projects/recommendations"],["apps/web/src/app/(app)/projects/page.tsx",144,"/projects/generate-more"],["apps/web/src/app/(app)/projects/page.tsx",165,"/save"],["apps/web/src/components/project-card.tsx",169,"fromProject"]], thread:"browser"}),
+N("r_projects","api",A.nx,1710,A.nw,"/api/projects","modules/projects/project.routes.ts",
+  ["POST /recommendations · /generate-more (AI limit)","GET /saved · /:id · POST or DELETE /:id/save","GET /catalog (no screen calls it)"],
+  {what:"Project routes. Recommendations and \"generate more\" share the hourly AI limit.",
+   files:[["apps/api/src/modules/projects/project.routes.ts",9,"recommendations"],["apps/api/src/modules/projects/project.routes.ts",10,"generate-more"],["apps/api/src/modules/projects/project.controller.ts",15,"recommend"]]}),
+N("m_rec","eng",M.nx,1710,M.nw,"recommend()","modules/projects/recommendation.service.ts:81",
+  ["catalog + this student's own ideas; saves preferences","rank all · keep score ≥ 0.55 · top 12","fewer than 5 kept → ask the AI (hybrid step)"],
+  {what:"The hybrid recommender. Content-based scoring ranks the database first; only if fewer than five projects pass the threshold does it ask the AI for three to five more. If the AI fails, the database results still come back with the error explained.",
+   files:[["apps/api/src/modules/projects/recommendation.service.ts",81,"recommend"],["apps/api/src/modules/projects/recommendation.service.ts",98,"RECOMMEND_MIN_SCORE"],["apps/api/src/modules/projects/recommendation.service.ts",105,"aiFallbackTriggered"]]}),
+N("m_score","eng",M.nx,1890,M.nw,"scoreProject()","apps/api/src/recommendation/scoring.ts:177",
+  ["skills 0.30 · domain and interest 0.20","difficulty 0.15 · objective 0.25 · time 0.10","returns reasons and skill gaps"],
+  {what:"Scores one project for one student from five parts; the objective part is the semantic similarity between the student's goals and the project text.",
+   files:[["apps/api/src/recommendation/scoring.ts",177,"scoreProject"],["apps/api/src/modules/projects/recommendation.service.ts",38,"rankProjects"],["apps/api/src/modules/projects/recommendation.service.ts",22,"configuredWeights"]]}),
+N("m_ideas","eng",M.bx,1710,M.nw,"generateIdeas()","modules/projects/recommendation.service.ts:164",
+  ["prompt lists titles to avoid","each idea: schema · duplicate · filters","stored as AI_GENERATED, not yet accepted","re-scored; below 0.35 dropped"],
+  {what:"Asks the AI for project ideas and keeps only complete, new, relevant ones. Kept ideas are stored for this student only and marked as AI-generated; they disappear after a day unless saved.",
+   files:[["apps/api/src/modules/projects/recommendation.service.ts",164,"generateIdeas"],["apps/api/src/modules/projects/recommendation.service.ts",182,"complete"],["apps/api/src/modules/projects/recommendation.service.ts",258,"rankProjects"]],
+   writes:["`Project` rows with `source = AI_GENERATED`, `ownerId`, `accepted = false`"]}),
+N("db_proj","sto",D.nx,1890,D.nw,"Project · SavedProject","prisma/schema.prisma:207",
+  ["47 curated sample projects (preview database)","AI ideas: ownerId, accepted = false","embedding: 384 numbers, cached per project"],
+  {what:"The project catalog plus each student's AI ideas and saved projects. Embeddings are computed once and cached in the row.",
+   files:[["apps/api/prisma/schema.prisma",207,"Project"],["apps/api/prisma/schema.prisma",242,"SavedProject"]]}),
+N("ai_embed","ing",I.nx,1890,I.nw,"embeddings.ts","apps/api/src/nlp/embeddings.ts",
+  ["all-MiniLM-L6-v2 on the CPU (384 dimensions)","new project vectors are cached in the database","TF-IDF fallback if the model cannot load"],
+  {what:"Sentence embeddings for semantic similarity, run inside the API process. Used to rank projects against the student's goals and to compare a short answer with the model answer.",
+   files:[["apps/api/src/nlp/embeddings.ts",32,"warmUpEmbeddings"],["apps/api/src/nlp/embeddings.ts",108,"similarityToQuery"],["apps/api/src/nlp/embeddings.ts",143,"pairSimilarity"]], thread:"API process (CPU)"}),
+
+// ---------------- lane: quizzes ----------------
+N("ui_quizzes","ui",U.nx,2130,U.nw,"Quiz generator","app/(app)/quizzes/page.tsx",
+  ["upload PDF · DOCX · TXT (progress bar)","question count · format · difficulty","POST /api/quizzes, then open the quiz"],
+  {what:"Upload notes, then choose how many questions, the format (multiple choice, short answer or mixed) and the difficulty.",
+   files:[["apps/web/src/app/(app)/quizzes/page.tsx",90,"uploadFile"],["apps/web/src/app/(app)/quizzes/page.tsx",126,"/quizzes"]], thread:"browser"}),
+N("ui_take","ui",U.nx,2290,U.nw,"Taking a quiz","app/(app)/quizzes/[id]/page.tsx",
+  ["start or resume the attempt","answers autosave (PUT)","confirm, then submit"],
+  {what:"One question at a time with navigation. Answers are saved as the student types, so closing the tab loses nothing; submitting asks for confirmation.",
+   files:[["apps/web/src/app/(app)/quizzes/[id]/page.tsx",42,"/attempts"],["apps/web/src/app/(app)/quizzes/[id]/page.tsx",69,"/answers"],["apps/web/src/app/(app)/quizzes/[id]/page.tsx",133,"/submit"]], thread:"browser"}),
+N("ui_results","ui",U.nx,2450,U.nw,"Results & history","quizzes/attempts/[id] · quizzes/history",
+  ["marks, feedback and the model answer","the source excerpt behind each question","history of attempts · retry"],
+  {what:"Shows how each answer was marked and why, with the passage from the student's own notes that the question came from.",
+   files:[["apps/web/src/app/(app)/quizzes/attempts/[id]/page.tsx",47,"useResource"],["apps/web/src/app/(app)/quizzes/history/page.tsx",20,"useResource"]], thread:"browser"}),
+N("r_quizzes","api",A.nx,2130,A.nw,"/api/documents · /quizzes · /attempts","modules/quizzes/quiz.routes.ts",
+  ["POST /documents: upload limit, kept in memory ≤ 10 MB","POST /quizzes (AI limit)","POST /quizzes/:id/attempts","PUT /attempts/:id/answers · POST …/submit"],
+  {what:"Quiz routes. Uploaded files are held in memory only for the request (multer memory storage), never written to disk.",
+   files:[["apps/api/src/modules/quizzes/quiz.routes.ts",16,"upload.single"],["apps/api/src/modules/quizzes/quiz.routes.ts",23,"generateQuiz"],["apps/api/src/modules/quizzes/quiz.routes.ts",34,"submitAttempt"],["apps/api/src/middleware/security.ts",75,"uploadLimiter"]]}),
+N("m_docs","eng",M.nx,2130,M.nw,"createDocument()","modules/quizzes/document.service.ts:16",
+  ["file type from its bytes, not its name","PDF (≤ 300 pages) · DOCX · TXT; 20 s limit","zip-bomb check · no OCR (scans are refused)","needs ≥ 300 characters; the file is not kept"],
+  {what:"Extracts text from the upload in memory and stores only the text and its key concepts. Image-only PDFs are refused with a clear message instead of pretending to read them.",
+   files:[["apps/api/src/modules/quizzes/document.service.ts",16,"createDocument"],["apps/api/src/documents/extract.ts",32,"detectKind"],["apps/api/src/documents/extract.ts",61,"extractText"],["apps/api/src/documents/extract.ts",123,"checkZipSize"],["apps/api/src/documents/extract.ts",191,"assertSufficientText"]],
+   writes:["`QuizDocument` (text, key concepts, counts)"]}),
+N("m_quizsvc","eng",M.nx,2290,M.nw,"createQuiz() · attempts","modules/quizzes/quiz.service.ts:46",
+  ["only the student's own document","saves the quiz and its questions","start or resume one attempt · autosave"],
+  {what:"Creates a quiz from a document the student owns, and manages attempts: opening a quiz resumes the attempt in progress instead of creating a second one.",
+   files:[["apps/api/src/modules/quizzes/quiz.service.ts",46,"createQuiz"],["apps/api/src/modules/quizzes/quiz.service.ts",118,"startAttempt"],["apps/api/src/modules/quizzes/quiz.service.ts",155,"saveAnswers"]]}),
+N("m_grading","eng",M.nx,2450,M.nw,"submitAttempt() · grading","quiz.service.ts:183 · grading.ts",
+  ["multiple choice: exact match","short answer: key terms + similarity (0.7 / 0.4)","uncertain answers → AI re-check","one transaction; a second submit is refused"],
+  {what:"Marks an attempt. Short answers are scored on key-term coverage and meaning similarity, with a guard against padding; only answers marked \"partial\" go to the AI for a second opinion. Every mark comes with a reason.",
+   files:[["apps/api/src/modules/quizzes/quiz.service.ts",183,"submitAttempt"],["apps/api/src/modules/quizzes/grading.ts",35,"gradeMcq"],["apps/api/src/modules/quizzes/grading.ts",73,"gradeShortHeuristic"],["apps/api/src/modules/quizzes/grading.ts",124,"llmJudge"]]}),
+N("m_quizgen","eng",M.bx,2130,M.nw,"generateQuizQuestions()","modules/quizzes/quiz.generation.ts:92",
+  ["sections of 4 000 chars; at most 48 000 used","asks for 25% more questions than needed","each checked: shape · type · grounded · duplicate","one retry for the shortfall; fewer than 3 → error"],
+  {what:"Generates questions only from the student's notes. Each question must quote a passage that really is in the notes; questions that fail any check are dropped, and the shortfall is asked for once more.",
+   files:[["apps/api/src/modules/quizzes/quiz.generation.ts",92,"generateQuizQuestions"],["apps/api/src/modules/quizzes/quiz.generation.ts",30,"validateQuizQuestions"],["apps/api/src/modules/quizzes/quiz.generation.ts",13,"isGrounded"],["apps/api/src/modules/quizzes/quiz.generation.ts",136,"ask"]]}),
+N("db_quiz","sto",D.nx,2450,D.nw,"Document · Quiz · Attempt","prisma/schema.prisma:259",
+  ["document text (never the file)","questions with their source excerpt","attempt · answers · marks · feedback"],
+  {what:"Quizzes and everything needed to explain a mark later: the source excerpt, the model answer, and how each answer was evaluated.",
+   files:[["apps/api/prisma/schema.prisma",259,"QuizDocument"],["apps/api/prisma/schema.prisma",279,"Quiz"],["apps/api/prisma/schema.prisma",319,"QuizAttempt"],["apps/api/prisma/schema.prisma",339,"QuizAnswer"]]}),
+N("ai_text","ing",I.nx,2290,I.nw,"text.ts · keywords.ts","apps/api/src/nlp",
+  ["tokens · stems · word shingles","key concepts of a document","grounding: ≥ 60% of an excerpt's shingles found"],
+  {what:"Plain text tools without any AI: tokenising, stemming, key-concept extraction and the shingle overlap used to prove a question's excerpt comes from the notes.",
+   files:[["apps/api/src/nlp/text.ts",27,"tokenize"],["apps/api/src/nlp/text.ts",96,"shingles"],["apps/api/src/nlp/keywords.ts",5,"extractKeyConcepts"]]}),
+
+// ---------------- lane: dashboard ----------------
+N("ui_dash","ui",U.nx,2750,U.nw,"Dashboard","app/(app)/dashboard/page.tsx",
+  ["GET /api/dashboard","weekly chart · progress · recent quizzes","real counts only; empty states when new"],
+  {what:"The student's overview. Every number comes from their own records; a new account sees empty states, not sample data.",
+   files:[["apps/web/src/app/(app)/dashboard/page.tsx",160,"useResource"]], thread:"browser"}),
+N("r_dash","api",A.nx,2750,A.nw,"/api/dashboard · /profile","dashboard.routes.ts · profile.routes.ts",
+  ["GET /dashboard → buildDashboard()","GET or PUT /profile (onboarding, settings)"],
+  {what:"Dashboard and profile routes, both behind `requireAuth`.",
+   files:[["apps/api/src/modules/dashboard/dashboard.routes.ts",72,"dashboardRouter"],["apps/api/src/modules/profile/profile.routes.ts",16,"profileRouter"]]}),
+N("m_dash","eng",M.nx,2750,M.nw,"buildDashboard()","modules/dashboard/dashboard.routes.ts:19",
+  ["counts roadmaps, topics done and quizzes","weekly buckets: topics done, quizzes taken","average score of submitted attempts"],
+  {what:"Builds the dashboard from the student's own rows: roadmap progress, topics completed per week and quiz scores.",
+   files:[["apps/api/src/modules/dashboard/dashboard.routes.ts",19,"buildDashboard"]], reads:["`Roadmap` + topics","`QuizAttempt` (submitted)"]}),
+
+// ---------------- AI providers ----------------
+N("ai_get","prov",P.nx,1500,P.nw,"getAi()","apps/api/src/ai/index.ts:36",
+  ["AI_PROVIDER chooses one provider","not configured → 503 with a plain message","mock is refused in production","warmUpAi() loads a local model early"],
+  {what:"Returns the one configured provider. With nothing configured, AI features answer 503 \"not configured\" instead of inventing output.",
+   files:[["apps/api/src/ai/index.ts",36,"getAi"],["apps/api/src/ai/index.ts",12,"build"],["apps/api/src/ai/index.ts",65,"warmUpAi"]]}),
+N("p_ollama","prov",P.px,1130,P.pw,"OllamaProvider","apps/api/src/ai/ollama-provider.ts:14",
+  ["POST /api/chat · format = the JSON Schema","num_ctx 8 192 · keep_alive 30 min · temp 0.3","timeout 300 s · clear errors if not running","default model qwen2.5:3b"],
+  {what:"The free default. It uses Ollama's own chat API so it can pass the exact JSON shape (constrained output), raise the context window and keep the model loaded.",
+   files:[["apps/api/src/ai/ollama-provider.ts",14,"OllamaProvider"],["apps/api/src/ai/ollama-provider.ts",26,"complete"],["apps/api/src/ai/ollama-provider.ts",43,"warmUp"],["apps/api/src/ai/ollama-provider.ts",73,"format"]],
+   errors:"\"Ollama is not running\" (503) · \"model not installed: ollama pull …\" · timeout (504) · cut-off answer"}),
+N("p_compat","prov",P.px,1400,P.pw,"OpenAI-compatible (Gemini)","apps/api/src/ai/openai-provider.ts:14",
+  ["Gemini free tier via its OpenAI-style endpoint","also OpenAI, Groq, OpenRouter","JSON mode · AI_TIMEOUT_MS 120 s"],
+  {what:"One class for any OpenAI-compatible service. `AI_PROVIDER=gemini` uses it with Google's free tier (needs a free key; free-tier prompts may be used by Google).",
+   files:[["apps/api/src/ai/openai-provider.ts",14,"OpenAiCompatibleProvider"],["apps/api/src/ai/openai-provider.ts",7,"DEFAULT_GEMINI_MODEL"]]}),
+N("p_anthropic","prov",P.px,1640,P.pw,"AnthropicProvider","apps/api/src/ai/anthropic-provider.ts:14",
+  ["paid option (official SDK)","not used by default"],
+  {what:"Claude through the official SDK, kept as a paid option.", files:[["apps/api/src/ai/anthropic-provider.ts",14,"AnthropicProvider"]]}),
+N("p_mock","prov",P.px,1850,P.pw,"MockProvider","apps/api/src/ai/mock-provider.ts:10",
+  ["deterministic templates for tests","labelled as mock in the UI","refused when NODE_ENV=production"],
+  {what:"Only for tests and offline development. Its output is clearly labelled and it cannot be switched on in production.",
+   files:[["apps/api/src/ai/mock-provider.ts",10,"MockProvider"],["apps/api/src/ai/index.ts",26,"mock"]]}),
+N("ext_ollama","ext",X.nx,1130,X.nw,"Ollama","localhost:11434 · same machine",
+  ["qwen2.5:3b (2.3 GB) on the laptop GPU","roadmap 35–40 s · ideas 18 s · quiz ~34 s","free; no key; nothing leaves the machine"],
+  {what:"The local model server. Measured on a laptop GTX 1650 (4 GB): about 35–40 s per roadmap, 18 s for project ideas, about 34 s for a 6-question quiz.",
+   files:[["README.md",101,"Measured on a laptop"]], thread:"Ollama on the GPU"}),
+N("ext_gemini","ext",X.nx,1400,X.nw,"Gemini API (optional)","generativelanguage.googleapis.com",
+  ["free tier, rate-limited","used only when AI_PROVIDER=gemini"],
+  {what:"Google's hosted model, for a server without a GPU. Not used in the measured runs.", files:[["apps/api/src/config/env.ts",1,""]]}),
+N("ext_paid","ext",X.nx,1640,X.nw,"Paid AI APIs (optional)","Anthropic · OpenAI",
+  ["only when configured with a key","not used by default"],
+  {what:"Hosted paid services; supported but not needed.", files:[["apps/api/src/ai/anthropic-provider.ts",1,""]]}),
+N("ext_hf","ext",X.nx,1890,X.nw,"Hugging Face model files","first start only · cached in .model-cache",
+  ["all-MiniLM-L6-v2 weights (≈ 90 MB)","downloaded once, then read from disk","offline → TF-IDF fallback"],
+  {what:"Where the embedding model comes from on the first start. After that it loads from the local cache.",
+   files:[["apps/api/src/nlp/embeddings.ts",39,"transformers"],["apps/api/src/config/env.ts",47,"EMBEDDINGS_CACHE_DIR"]]}, "inferred"),
+];
+
+// ---------------------------------------------------------------- arrows
+const E = (from, to, label, flows, extra) => Object.assign({from, to, label, flows: flows || []}, extra || {});
+const EDGES = [
+  // every request
+  E("ui_shell","next_server","same-origin /api/*",["signin","roadmap","ideas","quiz","attempt","progress"],{sides:"tb"}),
+  E("next_server","api_app","rewrite → :4000/api",["signin","roadmap","ideas","quiz","attempt","progress"],{sides:"rl"}),
+  E("api_auth","db_users","find session by token hash",["signin","progress"],{sides:"rl",pts:[[1250,null],[null,780],[2450,null]]}),
+  // accounts
+  E("ui_auth","r_auth","POST /api/auth/login",["signin"]),
+  E("r_auth","m_auth","login() · register()",["signin"]),
+  E("m_auth","db_users","User · Session",["signin"]),
+  // roadmaps
+  E("ui_rm_new","r_roadmaps","POST /api/roadmaps/generate",["roadmap"]),
+  E("ui_rm","r_roadmaps","GET · PATCH topic",["roadmap","progress"],{o2:30}),
+  E("r_roadmaps","m_rm_svc","generateAndSave()",["roadmap"]),
+  E("r_roadmaps","m_progress","setTopicCompleted()",["progress"],{o1:30}),
+  E("m_rm_svc","m_rm_gen","",["roadmap"]),
+  E("m_rm_gen","m_curr","detectAreas · enrichRoadmap",["roadmap"]),
+  E("m_curr","m_rm_svc","enriched plan",["roadmap"],{sides:"lb",pts:[[1858,null],[null,1296],[1580,null]]}),
+  E("m_curr","ai_prompts","topic template",["roadmap"],{sides:"rl",pts:[[2440,null],[null,1490],[3090,null],[null,560]]}),
+  E("ai_prompts","ai_struct","roadmapPrompt()",["roadmap"],{sides:"bt"}),
+  E("m_rm_gen","ai_struct","aiRoadmapSchema",["roadmap"],{sides:"rl"}),
+  E("ai_struct","ai_get","complete(+ JSON Schema)",["roadmap"],{sides:"rl",pts:[[3720,null]],o2:-40}),
+  E("m_rm_svc","db_rm","one transaction",["roadmap"],{sides:"rl",o1:30,pts:[[1850,null],[null,1300],[2450,null]]}),
+  E("m_progress","db_rm","completed · completedAt",["progress"],{sides:"bl",pts:[[null,1510],[2465,null]],o2:20}),
+  // project ideas
+  E("ui_projects","r_projects","POST /api/projects/recommendations",["ideas"]),
+  E("r_projects","m_rec","recommend()",["ideas"]),
+  E("m_rec","m_score","rankProjects()",["ideas"]),
+  E("m_rec","db_proj","catalog + own ideas",["ideas"],{sides:"rl",o1:30,pts:[[1850,null],[null,1855],[2450,null]],o2:-25}),
+  E("m_rec","m_ideas","fewer than 5 → AI",["ideas"]),
+  E("m_ideas","ai_get","complete(project-ideas)",["ideas"],{sides:"rl",pts:[[3735,null]],o2:-12}),
+  E("m_ideas","db_proj","store kept ideas",["ideas"],{sides:"bl",pts:[[null,1868],[2465,null]],o2:5}),
+  E("m_score","ai_embed","similarityToQuery()",["ideas"],{sides:"bl",pts:[[null,2040],[3090,null]]}),
+  // quizzes
+  E("ui_quizzes","r_quizzes","POST /api/documents · /quizzes",["quiz"]),
+  E("ui_take","r_quizzes","attempts · answers · submit",["quiz","attempt"],{sides:"rl",pts:[[625,null]],o2:20}),
+  E("ui_results","r_quizzes","GET /api/attempts/:id",["attempt"],{sides:"rl",pts:[[645,null]],o2:45}),
+  E("r_quizzes","m_docs","createDocument()",["quiz"],{o1:-30}),
+  E("r_quizzes","m_quizsvc","createQuiz() · startAttempt()",["quiz","attempt"],{o1:15}),
+  E("r_quizzes","m_grading","submitAttempt()",["attempt"],{sides:"rl",o1:45,pts:[[1265,null]]}),
+  E("m_docs","ai_text","extractKeyConcepts()",["quiz"],{sides:"bl",pts:[[null,2264],[3090,null]],o2:-20}),
+  E("m_docs","db_quiz","QuizDocument (text only)",["quiz"],{sides:"rl",o1:40,pts:[[1850,null],[null,2420],[2450,null]],o2:-20}),
+  E("m_quizsvc","m_quizgen","generateQuizQuestions()",["quiz"],{sides:"rl",pts:[[1858,null]],o2:-30}),
+  E("m_quizgen","ai_text","isGrounded()",["quiz"],{sides:"bl",pts:[[null,2276],[3075,null]],o2:10}),
+  E("m_quizgen","ai_get","complete(quiz)",["quiz"],{sides:"rl",pts:[[3750,null]],o2:16}),
+  E("m_quizsvc","db_quiz","Quiz · attempt · answers",["quiz","attempt"],{sides:"rl",pts:[[2435,null]],o2:0}),
+  E("m_grading","db_quiz","marks + feedback",["attempt"],{o2:25}),
+  E("m_grading","ai_get","complete(grade uncertain)",["attempt"],{sides:"bl",pts:[[null,2612],[3765,null]],o2:44}),
+  // dashboard
+  E("ui_dash","r_dash","GET /api/dashboard",["progress"]),
+  E("r_dash","m_dash","buildDashboard()",["progress"]),
+  E("m_dash","db_quiz","reads own rows",["progress"],{sides:"rl",pts:[[2460,null]],o2:40}),
+  // start-up
+  E("st_env","st_main","checked settings",["startup"],{sides:"lr"}),
+  // providers
+  E("ai_get","p_ollama","AI_PROVIDER=ollama",["roadmap","ideas","quiz","attempt","startup"],{sides:"rl",o1:-20}),
+  E("ai_get","p_compat","=gemini · =openai",[],{sides:"rl",o1:-5}),
+  E("ai_get","p_anthropic","=anthropic",[],{sides:"rl",o1:10}),
+  E("ai_get","p_mock","=mock (tests)",[],{sides:"rl",o1:25}),
+  E("p_ollama","ext_ollama","HTTP localhost:11434",["roadmap","ideas","quiz","attempt","startup"]),
+  E("p_compat","ext_gemini","HTTPS",[]),
+  E("p_anthropic","ext_paid","HTTPS",[]),
+  E("ai_embed","ext_hf","first start: download",["startup"],{sides:"rl",o1:20,pts:[[3700,null],[null,2050],[4830,null]],tag:"inferred"}),
+];
+
+// ---------------------------------------------------------------- flows
+const FLOWS = [
+ {id:"roadmap", name:"Ask for a roadmap → plan → save", q:"What happens when a student asks for a learning roadmap?", steps:[
+  {n:"ui_rm_new", t:"The student fills in the goal, level, weekly hours, weeks and pace. The form is checked in the browser with the shared `roadmapInputSchema`, then sent as `POST /api/roadmaps/generate`. The Next.js server forwards it to the API (`next.config.ts` rewrite) and allows up to 600 s, because the local model is slow.", th:"browser"},
+  {n:"r_roadmaps", t:"`requireAuth` turns the session cookie into a user id; the AI limit (40 per hour) is checked; the controller parses the body with the same schema. A bad form stops here with field messages and the AI is never called.", th:"API process (Node.js)"},
+  {n:"m_rm_svc", t:"`generateAndSave()` checks an optional source project is visible to this student, then asks for the plan. Nothing is written yet, so a failed AI call cannot remove an existing roadmap.", th:"API process (Node.js)"},
+  {n:"m_rm_gen", t:"`generateRoadmapPlan()` works out weekly hours and target weeks, and `detectAreas()` reads the goal to find the subject (for example \"web development\").", th:"API process (Node.js)"},
+  {n:"m_curr", t:"The subject's hand-written topic template (for web: 9 topics, from \"How the web works\" to \"Deployment\") is turned into a short syllabus for the prompt.", th:"API process (Node.js)"},
+  {n:"ai_prompts", t:"`roadmapPrompt()` combines the form, the time budget and the template with the rules: 3–5 phases, 3–5 subtopics per topic, and no links (checked links are added later).", th:"API process (Node.js)"},
+  {n:"ai_struct", t:"`generateStructured()` turns `aiRoadmapSchema` into a JSON Schema and sends the request, so the model is held to the exact shape.", th:"API process (Node.js)"},
+  {n:"ai_get", t:"`getAi()` returns the configured provider: `OllamaProvider` (free, local).", th:"API process (Node.js)"},
+  {n:"p_ollama", t:"`POST http://127.0.0.1:11434/api/chat` with `format` = the schema, `num_ctx` 8 192, `keep_alive` 30 min and temperature 0.3; the request may take up to 300 s.", th:"API process (waiting on Ollama)"},
+  {n:"ext_ollama", t:"qwen2.5:3b writes the plan on the laptop GPU. Measured: about 35–40 s per roadmap. Nothing leaves the machine and nobody pays.", th:"Ollama on the GPU"},
+  {n:"ai_struct", t:"The reply is parsed and checked against the schema. A broken answer would be sent back once with the problems listed; still broken means a plain error and nothing saved.", th:"API process (Node.js)"},
+  {n:"m_rm_gen", t:"`normaliseRoadmap()` fits the plan to the student's time: phases are stretched or shrunk to the target weeks and topic hours scaled when far off, and each change is written into `adjustments`.", th:"API process (Node.js)"},
+  {n:"m_curr", t:"`enrichRoadmap()` gives every topic its subtopics (topped up from the template if thin) and up to five hand-checked links chosen by name, such as MDN and W3Schools for CSS, or Striver's A2Z sheet plus LeetCode, GeeksforGeeks and Code360 for DSA. Links the model invents to unknown sites are dropped.", th:"API process (Node.js)"},
+  {n:"m_rm_svc", t:"If the student is still waiting, one transaction writes the roadmap, its phases and topics, and deletes the old roadmap when regenerating.", th:"API process (Node.js)"},
+  {n:"db_rm", t:"Saved: `Roadmap` (with the form and every adjustment), `RoadmapPhase`, `RoadmapTopic` (subtopics and links, each link marked as checked).", th:"PostgreSQL"},
+  {n:"ui_rm", t:"The API answers 201 with the full roadmap; the browser opens `/roadmaps/:id`: phases, \"what to cover\" chips, practice tasks and links with green ticks.", th:"browser"},
+ ], notes:["Live example (24 Oct 2026): a beginner web-development goal, 10 h/week for 8 weeks, produced 3 phases, 7 topics, 70 hours, 24 subtopics and 30 checked links in 40.0 s."]},
+ {id:"ideas", name:"Get project ideas (hybrid: database, then AI)", q:"How are projects recommended, and when does the AI step in?", steps:[
+  {n:"ui_projects", t:"The student's skills, interests, domains, level, weeks and goals go to `POST /api/projects/recommendations` (filters stay in the browser).", th:"browser"},
+  {n:"r_projects", t:"`requireAuth`, the hourly AI limit and the shared request schema.", th:"API process (Node.js)"},
+  {n:"m_rec", t:"`recommend()` loads the curated catalog plus this student's own AI ideas, their saved projects, and stores the preferences on the profile for next time.", th:"API process (Node.js)"},
+  {n:"db_proj", t:"Reads `Project` rows the student may see (curated, or their own AI ideas).", th:"PostgreSQL"},
+  {n:"m_score", t:"`rankProjects()` scores every project: skills 0.30, domain and interest 0.20, difficulty 0.15, objective 0.25, time 0.10.", th:"API process (Node.js)"},
+  {n:"ai_embed", t:"The objective part is the meaning similarity between the student's goals and each project, from all-MiniLM-L6-v2 on the CPU. New project vectors are cached in the database.", th:"API process (CPU)"},
+  {n:"m_rec", t:"Projects scoring at least 0.55 are kept (top 12). Fewer than 5 kept triggers the hybrid step. In a live run only 2 passed, so the AI was asked for 3 more.", th:"API process (Node.js)"},
+  {n:"m_ideas", t:"`generateIdeas()` asks for ideas that avoid every title the student has already seen.", th:"API process (Node.js)"},
+  {n:"ai_get", t:"Same provider as everywhere: Ollama.", th:"API process (Node.js)"},
+  {n:"ext_ollama", t:"qwen2.5:3b writes the ideas (about 18 s measured).", th:"Ollama on the GPU"},
+  {n:"m_ideas", t:"Each idea is checked on its own: complete (schema), not a duplicate (title overlap), inside the filters. Kept ideas are stored for this student only, marked AI-generated and not yet accepted, then scored like catalog projects; below 0.35 they are dropped.", th:"API process (Node.js)"},
+  {n:"db_proj", t:"Kept ideas are `Project` rows with `source = AI_GENERATED`, `ownerId` and `accepted = false`; unsaved ones are deleted after a day.", th:"PostgreSQL"},
+  {n:"ui_projects", t:"Catalog matches come back with score breakdowns, reasons and skill gaps; AI ideas are drawn dashed and labelled. Save keeps an idea; \"Create learning roadmap for this project\" opens the roadmap form pre-filled.", th:"browser"},
+ ]},
+ {id:"quiz", name:"Upload notes → generate a quiz", q:"What happens to uploaded notes, and how are the questions made?", steps:[
+  {n:"ui_quizzes", t:"The student uploads a PDF, DOCX or TXT with a progress bar (`uploadFile()`, `POST /api/documents`).", th:"browser"},
+  {n:"r_quizzes", t:"`requireAuth`, the upload limit (30 per hour) and multer with memory storage: at most 10 MB and one file, never written to disk.", th:"API process (Node.js)"},
+  {n:"m_docs", t:"`createDocument()` decides the type from the file's bytes, extracts text (PDF up to 300 pages, DOCX after a zip-size check) within 20 s, and refuses image-only PDFs: there is no OCR. At least 300 characters are needed.", th:"API process (Node.js)"},
+  {n:"ai_text", t:"`extractKeyConcepts()` lists the notes' main terms.", th:"API process (Node.js)"},
+  {n:"db_quiz", t:"Only the extracted text and its key concepts are stored in `QuizDocument`, owned by the student. The file itself is gone.", th:"PostgreSQL"},
+  {n:"ui_quizzes", t:"The student picks the number of questions, the format and the difficulty: `POST /api/quizzes`.", th:"browser"},
+  {n:"m_quizsvc", t:"`createQuiz()` loads the document (only if this student owns it) and hands its text to the generator.", th:"API process (Node.js)"},
+  {n:"m_quizgen", t:"The text is cut into 4 000-character sections; at most 48 000 characters are used, sampled evenly across a long document. The generator asks for 25% more questions than requested.", th:"API process (Node.js)"},
+  {n:"ai_get", t:"The quiz prompt goes to the configured provider.", th:"API process (Node.js)"},
+  {n:"ext_ollama", t:"qwen2.5:3b writes the questions (a 6-question mixed quiz took about 34 s).", th:"Ollama on the GPU"},
+  {n:"m_quizgen", t:"Every question is checked on its own: shape, type, short answers not too long, no duplicates, and its source excerpt must really be in the notes.", th:"API process (Node.js)"},
+  {n:"ai_text", t:"Grounding: the excerpt counts as found if it appears in the notes or at least 60% of its word shingles do. Failing questions are dropped; the shortfall is asked for once more; fewer than 3 valid questions is an honest error.", th:"API process (Node.js)"},
+  {n:"m_quizsvc", t:"The quiz and its questions (with excerpt, model answer and explanation) are saved.", th:"API process (Node.js)"},
+  {n:"db_quiz", t:"Saved: `Quiz` and `QuizQuestion` rows, plus notes on anything excluded.", th:"PostgreSQL"},
+  {n:"ui_take", t:"The browser opens the quiz, ready to take.", th:"browser"},
+ ]},
+ {id:"attempt", name:"Take a quiz → submit → marks", q:"How is a quiz attempt saved and marked?", steps:[
+  {n:"ui_take", t:"Opening the quiz calls `POST /api/quizzes/:id/attempts`; answers are autosaved with `PUT /api/attempts/:id/answers` while the student works.", th:"browser"},
+  {n:"r_quizzes", t:"`requireAuth` on every attempt route.", th:"API process (Node.js)"},
+  {n:"m_quizsvc", t:"An attempt already in progress is resumed rather than duplicated; autosaves upsert the answers.", th:"API process (Node.js)"},
+  {n:"db_quiz", t:"`QuizAttempt` (in progress) and `QuizAnswer` rows.", th:"PostgreSQL"},
+  {n:"ui_take", t:"After a confirmation the student submits: `POST /api/attempts/:id/submit`.", th:"browser"},
+  {n:"m_grading", t:"Multiple choice: exact match. Short answers: key-term coverage and meaning similarity, averaged; 0.7 or more is correct, 0.4 or more partial, with a guard against padded answers.", th:"API process (Node.js)"},
+  {n:"ai_get", t:"Only answers marked \"partial\" are sent to the AI for a second opinion, all in one request.", th:"API process (Node.js)"},
+  {n:"ext_ollama", t:"The local model returns a verdict and a reason for each uncertain answer; if it fails, the first marks stand.", th:"Ollama on the GPU"},
+  {n:"m_grading", t:"One transaction marks the attempt submitted only if it is still in progress, so a double click cannot submit twice; every answer gets marks and feedback.", th:"API process (Node.js)"},
+  {n:"db_quiz", t:"Score, percent, and per-answer marks, feedback and how it was evaluated.", th:"PostgreSQL"},
+  {n:"ui_results", t:"The results page shows each mark with the reason, the model answer and the passage from the notes. Submit and marking took about 3 s in the live run.", th:"browser"},
+ ]},
+ {id:"signin", name:"Register or sign in", q:"How does sign-in work, and how is each student's data kept private?", steps:[
+  {n:"ui_auth", t:"The form is checked with the shared schema and sent as `POST /api/auth/login`.", th:"browser"},
+  {n:"r_auth", t:"The sign-in limit allows 20 attempts per 15 minutes per email and address.", th:"API process (Node.js)"},
+  {n:"m_auth", t:"`bcrypt.compare()` checks the password; for an unknown email a dummy hash is compared so the response takes the same time.", th:"API process (Node.js)"},
+  {n:"db_users", t:"A `Session` row is created with the HMAC of a 32-byte random token and a 7-day expiry.", th:"PostgreSQL"},
+  {n:"m_auth", t:"The token goes back only as an HttpOnly, SameSite=Lax cookie (`sc_session`); scripts in the page cannot read it.", th:"API process (Node.js)"},
+  {n:"ui_auth", t:"The browser moves to the dashboard (or onboarding for a new account).", th:"browser"},
+  {n:"api_auth", t:"From now on `requireAuth` runs before every protected route: cookie → HMAC → session → user id. Ids sent by the browser are never trusted.", th:"API process (Node.js)"},
+  {n:"db_users", t:"The session lookup. An expired session is deleted and the student is asked to sign in again.", th:"PostgreSQL"},
+ ]},
+ {id:"progress", name:"Tick a topic → dashboard", q:"How does progress reach the dashboard?", steps:[
+  {n:"ui_rm", t:"The student ticks a topic: `PATCH /api/roadmaps/:id/topics/:topicId` with `{completed: true}`.", th:"browser"},
+  {n:"r_roadmaps", t:"`requireAuth` and the topic schema.", th:"API process (Node.js)"},
+  {n:"m_progress", t:"`setTopicCompleted()` checks the roadmap belongs to the student, then saves the tick with the time.", th:"API process (Node.js)"},
+  {n:"db_rm", t:"`RoadmapTopic.completed` and `completedAt` are set.", th:"PostgreSQL"},
+  {n:"ui_rm", t:"The updated roadmap comes back with progress recomputed (topics, hours, percent).", th:"browser"},
+  {n:"ui_dash", t:"On the dashboard: `GET /api/dashboard`.", th:"browser"},
+  {n:"m_dash", t:"`buildDashboard()` counts roadmaps and topics done, buckets completed topics and submitted quizzes by week, and averages quiz scores.", th:"API process (Node.js)"},
+  {n:"db_quiz", t:"Reads only this student's rows.", th:"PostgreSQL"},
+  {n:"ui_dash", t:"Charts and counts are drawn from real data; a new student sees empty states.", th:"browser"},
+ ]},
+ {id:"startup", name:"Start the API", q:"What happens when the API starts?", steps:[
+  {n:"st_env", t:"The environment is read and checked with zod; a wrong value stops the server with a message.", th:"API process (Node.js)"},
+  {n:"st_main", t:"`prisma.$connect()`; if PostgreSQL is not reachable the server stops and says so. Then it listens on port 4000.", th:"API process (Node.js)"},
+  {n:"ai_embed", t:"`warmUpEmbeddings()` loads all-MiniLM-L6-v2 in the background; until it is ready, similarity falls back to TF-IDF.", th:"API process (CPU)"},
+  {n:"ext_hf", t:"On the very first start the model files are downloaded and cached in `.model-cache`.", th:"network (first start only)"},
+  {n:"ai_get", t:"`warmUpAi()` asks the provider to load the model.", th:"API process (Node.js)"},
+  {n:"ext_ollama", t:"Ollama loads qwen2.5:3b into GPU memory and keeps it for 30 minutes after each use. The first load took about four minutes on this laptop.", th:"Ollama on the GPU"},
+  {n:"st_house", t:"Housekeeping deletes expired sessions and day-old unsaved AI ideas, now and every 6 hours.", th:"API process (Node.js)"},
+ ]},
+];
+
+// ---------------------------------------------------------------- data model
+const ENTITIES = [
+ {name:"User · Session", what:"An account and its sign-in sessions.", store:"`User`, `Session` (schema.prisma:63, :86)", zod:"`registerSchema`, `loginSchema`", dto:"`UserDTO`", key:"cuid id; unique email; `Session.tokenHash` unique", created:"`register()`, `login()` (auth.service.ts)", updated:"`changePassword()` (rotates sessions), `requireAuth` (lastSeenAt hourly)", read:"`requireAuth` on every protected request", screens:"Sign in, Register, Settings"},
+ {name:"Profile · UserSkill", what:"Onboarding answers and saved recommendation preferences, used to pre-fill forms.", store:"`Profile`, `UserSkill`", zod:"`profileUpdateSchema`", dto:"`ProfileDTO`", key:"one Profile per user", created:"onboarding (`PUT /api/profile`) or the first recommendation", updated:"Settings; `recommend()` saves the last preferences", read:"Project ideas, New roadmap, Settings", screens:"Onboarding, Settings, Project ideas"},
+ {name:"Roadmap → Phase → Topic", what:"A generated plan with the form it came from, every automatic adjustment and per-topic progress.", store:"`Roadmap`, `RoadmapPhase`, `RoadmapTopic` (subtopics and resources as JSON)", zod:"`roadmapInputSchema` in, `aiRoadmapSchema` from the AI", dto:"`RoadmapDetailDTO`, `RoadmapSummaryDTO`", key:"cuid; owned by `userId`", created:"`generateAndSave()` (one transaction)", updated:"`setTopicCompleted()`, `setMilestoneCompleted()`, rename", read:"Roadmap page, Roadmaps list, Dashboard", screens:"Roadmaps, Roadmap, Dashboard"},
+ {name:"Project", what:"A curated sample project or an AI idea made for one student.", store:"`Project` (`source` CURATED or AI_GENERATED; `ownerId`; `accepted`; cached `embedding`)", zod:"`aiProjectIdeaSchema`, `adminProjectSchema`", dto:"`ProjectDTO`, `RecommendationDTO`", key:"cuid; unique slug", created:"seed (curated), admin, `generateIdeas()` (AI)", updated:"`cacheEmbeddings()`; saving marks an AI idea accepted", read:"`recommend()`, `generateIdeas()`, roadmap pre-fill", screens:"Project ideas, Saved projects, Admin"},
+ {name:"SavedProject", what:"A project the student kept.", store:"`SavedProject` (unique per user and project)", dto:"`SavedProjectDTO`", key:"(userId, projectId)", created:"`saveProject()`", read:"Saved projects, Project ideas", screens:"Saved projects"},
+ {name:"QuizDocument", what:"The extracted text of an upload. The file itself is never stored.", store:"`QuizDocument` (text up to 400 000 chars, key concepts, counts)", dto:"`QuizDocumentDTO`", key:"cuid; owned by `userId`", created:"`createDocument()`", read:"`createQuiz()`, Quiz generator", screens:"Quiz generator"},
+ {name:"Quiz → Question", what:"Generated questions, each with its model answer, explanation and source excerpt.", store:"`Quiz`, `QuizQuestion`", zod:"`quizConfigSchema` in, `aiQuizQuestionSchema` from the AI", dto:"`QuizDetailDTO`", key:"cuid; owned by `userId`", created:"`createQuiz()`", read:"Taking a quiz, Results", screens:"Quiz generator, Taking a quiz, Results"},
+ {name:"QuizAttempt → Answer", what:"One try at a quiz, with every answer, its marks and how they were decided.", store:"`QuizAttempt`, `QuizAnswer` (evaluation JSON)", zod:"`saveAnswersSchema`", dto:"`AttemptDTO`, `AttemptResultDTO`", key:"cuid; one in-progress attempt per quiz", created:"`startAttempt()`", updated:"`saveAnswers()` (autosave), `submitAttempt()` (marks)", read:"Results, History, Dashboard", screens:"Taking a quiz, Results, History, Dashboard"},
+];
+
+// ---------------------------------------------------------------- flags
+const FLAGS = [
+ {id:"f_weeks", sev:"risk", title:"Rescaled phases can add up to half a week less than the note says", nodes:["m_rm_gen"],
+  text:"`normaliseRoadmap()` stretches each phase by the same factor and rounds it to half weeks, then writes \"rescaled from 6 to 8 weeks\". In the live run of 24 Oct 2026 three phases adding up to 6 weeks were stretched for a target of 8 and each became 2.5 weeks: 7.5 weeks in total. The stored `totalWeeks` is the target (8), so the roadmap header and the phases disagree slightly.",
+  refs:[["apps/api/src/modules/roadmaps/roadmap.generation.ts",53,"phases"],["apps/api/src/modules/roadmaps/roadmap.generation.ts",54,"adjustments"]]},
+ {id:"f_ideas_prefs", sev:"risk", title:"AI ideas are re-scored without the active domain filter", nodes:["m_ideas","m_score"],
+  text:"`generateIdeas()` builds `scopedPrefs` (the filter's domain and difficulty) for the prompt, but re-scores the stored ideas with the original `prefs`. If a student filters by a domain they did not list as preferred, ideas in that domain get a lower domain score and may be dropped as \"not relevant enough\". The web page currently sends no filters (it filters in the browser), so this only affects direct API use or a future change.",
+  refs:[["apps/api/src/modules/projects/recommendation.service.ts",172,"scopedPrefs"],["apps/api/src/modules/projects/recommendation.service.ts",258,"rankProjects"]]},
+ {id:"f_schema", sev:"inferred", title:"Only roadmaps get schema-constrained output from Ollama", nodes:["p_ollama","m_ideas","m_quizgen","m_grading"],
+  text:"Roadmaps go through `generateStructured()`, which passes the JSON Schema to Ollama's `format`. Project ideas, quizzes and grading call `complete()` directly, so Ollama only gets plain JSON mode and each item is checked afterwards. Bad items are dropped or retried, so nothing invalid is shown; the cost (more rejected items with a 3B model) has not been measured.",
+  refs:[["apps/api/src/ai/structured.ts",41,"jsonSchema"],["apps/api/src/modules/projects/recommendation.service.ts",182,"complete"],["apps/api/src/modules/quizzes/quiz.generation.ts",113,"complete"],["apps/api/src/modules/quizzes/grading.ts",129,"complete"]]},
+ {id:"f_summary", sev:"mismatch", title:"The AI's roadmap summary is not checked against its topics", nodes:["m_rm_gen"],
+  text:"The summary text is stored as written. In the live run of 24 Oct 2026 it mentions React, but the 3B model left React out of the topics (it kept 7 of the template's 9). The topics, hours and links are all checked; the summary sentence is not.",
+  refs:[["apps/api/src/modules/roadmaps/roadmap.generation.ts",112,"normaliseRoadmap"]]},
+ {id:"f_speed", sev:"mismatch", title:"Roadmaps take longer than the SRS's typical 10–20 s on the laptop", nodes:["ext_ollama"],
+  text:"SRS 5.1 gives about 10–20 s for a roadmap \"subject to the response time of the external LLM service\". On the laptop GPU the free local model takes about 35–40 s (projects 18 s and a quiz about 34 s are close to their targets). A bigger GPU or the Gemini option would be faster.",
+  refs:[["README.md",101,"Measured on a laptop"]]},
+ {id:"f_csp", sev:"rule", title:"Web CSP still allows inline scripts; a near-10 MB upload through the proxy is untested", nodes:["next_server"],
+  text:"The web app now sends a CSP and, in production, HSTS, but scripts need `'unsafe-inline'` (no nonces). Whether Next.js's rewrite proxy accepts a 9.9 MB upload (the API allows 10 MB) has not been tested. Both come from audit item L18.",
+  refs:[["apps/web/next.config.ts",24,"Content-Security-Policy"],["docs/AUDIT-code.md",126,"L18"]]},
+ {id:"f_catalog", sev:"dead", title:"GET /api/projects/catalog has no screen", nodes:["r_projects"],
+  text:"The catalog route is documented and tested, but no page calls it; the project page uses recommendations and the admin page uses `/api/admin/projects`.",
+  refs:[["apps/api/src/modules/projects/project.routes.ts",11,"catalog"]]},
+ {id:"f_hf", sev:"inferred", title:"The first start needs the internet for the embedding model", nodes:["ext_hf","ai_embed"],
+  text:"`warmUpEmbeddings()` asks the transformers library for all-MiniLM-L6-v2 with a local cache folder. On a machine where the cache is empty the library downloads it (default behaviour; not observed in a run on a clean machine). Offline, ranking falls back to TF-IDF, which the code handles.",
+  refs:[["apps/api/src/nlp/embeddings.ts",40,"cacheDir"],["apps/api/src/nlp/embeddings.ts",54,"Falling"]]},
+ {id:"f_links", sev:"inferred", title:"Curated links were checked once, when they were added", nodes:["m_curr"],
+  text:"Each of the 69 links returned HTTP 200 when added, except LeetCode and Codeforces, which refuse automated checks (403) but are the sites' public problem pages. Sites can move pages later; nothing re-checks them automatically.",
+  refs:[["apps/api/src/modules/roadmaps/curriculum.ts",165,"Every"]]},
+];
+
+// zone-to-zone arrows for the zoomed-out view
+const Y1 = 1560;
+
+const ZLINKS = [
+  {d:`M560,${Y1} L720,${Y1}`, label:"HTTP /api", dy:-18},
+  {d:`M1180,${Y1} L1340,${Y1}`, label:"routes", dy:-18},
+  {d:`M2360,${Y1 + 400} L2520,${Y1 + 400}`, label:"Prisma", dy:-18},
+  {d:`M2360,${Y1 - 300} L3140,${Y1 - 300}`, label:"prompts · checks", dy:-18},
+  {d:`M3640,${Y1} L3800,${Y1}`, label:"getAi()", dy:-18},
+  {d:`M4740,${Y1 - 200} L4900,${Y1 - 200}`, label:"HTTP", dy:-18},
+  {d:`M300,330 L300,452`, label:"pages + proxy", dx:20, dy:10, anchor:"start"},
+];
+
+const TOUR = [
+  {title:"System overview", all:true},
+  {title:"The browser", zone:"ui", nodes:["ui_shell","ui_rm_new","ui_projects","ui_quizzes","ui_dash"], text:["@zone:ui","@what:ui_shell"]},
+  {title:"Next.js server", zone:"web", nodes:["next_server","ui_shell","api_app"], text:["@what:next_server"]},
+  {title:"Express API", zone:"api", nodes:["api_app","api_auth","r_auth","r_roadmaps","r_projects","r_quizzes","r_dash"], text:["@zone:api","@what:api_auth"]},
+  {title:"Accounts and privacy", nodes:["ui_auth","r_auth","m_auth","db_users","api_auth"], text:["@what:m_auth","@what:api_auth"]},
+  {title:"Roadmap generation", nodes:["m_rm_svc","m_rm_gen","m_curr","ai_prompts","ai_struct"], text:["@what:m_rm_gen","@what:m_curr"]},
+  {title:"Hybrid recommendation", nodes:["m_rec","m_score","m_ideas","ai_embed","db_proj"], text:["@what:m_rec","@what:m_ideas"]},
+  {title:"Quizzes from notes", nodes:["m_docs","m_quizgen","ai_text","m_quizsvc","db_quiz"], text:["@what:m_docs","@what:m_quizgen"]},
+  {title:"Marking", nodes:["m_grading","ai_embed","db_quiz","ui_results"], text:["@what:m_grading"]},
+  {title:"The free local AI", zone:"prov", nodes:["ai_get","p_ollama","ext_ollama","p_compat","p_mock"], text:["@zone:prov","@what:p_ollama","@what:ext_ollama"]},
+  {title:"The database", zone:"sto", nodes:["db_prisma","db_users","db_rm","db_proj","db_quiz"], text:["@zone:sto","@what:db_prisma"]},
+  {title:"Shared rules", zone:"sh", nodes:["sh_schemas","sh_types"], text:["@what:sh_schemas"]},
+  {title:"Start-up and tests", nodes:["st_main","st_env","st_house","tl_tests","tl_db"], text:["@what:st_main","@what:tl_tests"]},
+];
+
+return {SCOPE, INTRO, ZONES, NODES, EDGES, FLOWS, ENTITIES, FLAGS, ZLINKS, LANES, TOUR,
+  MAIN_FLOW:"roadmap", L1:{title:110, first:200, gap:66}, CALL_ZONES:["ui","api","eng","ing","prov"], BUSY:"API|Ollama|PostgreSQL|network",
+  DATA_INTRO:"Browser pages → shared zod schemas → Express routes → services → Prisma → PostgreSQL tables. AI output is checked against the same shared schemas before anything is stored.",
+  ENTITY_FIELDS:[["store","Stored in"],["zod","Shared schema"],["dto","DTO (types.ts)"],["key","Key"],["created","Created by"],["updated","Updated by"],["read","Read by"],["screens","Screens"]]};
+})();
+
+</script>
+<script>
+// Map engine adapted from architecture-map.html (Abhedya-Chakra); project specifics come from window.MAP.
+(function(){
+"use strict";
+const {ZONES, NODES, EDGES, FLOWS, FLAGS, ENTITIES, INTRO} = window.MAP;
+const LANES = window.MAP.LANES || [];
+const NS = "http://www.w3.org/2000/svg";
+const svg = document.getElementById("canvas"), world = document.getElementById("world"), overlay = document.getElementById("overlay");
+const stage = document.getElementById("stage"), pane = document.getElementById("pane");
+const byId = Object.fromEntries(NODES.map(n => [n.id, n]));
+const flagById = Object.fromEntries(FLAGS.map(f => [f.id, f]));
+const flowById = Object.fromEntries(FLOWS.map(f => [f.id, f]));
+const zoneById = Object.fromEntries(ZONES.map(z => [z.id, z]));
+EDGES.forEach((e, i) => { e.idx = i; });
+const SRC_ROOT = window.MAP.SRC_ROOT || "../";   // this file lives in docs/; source paths are relative to the repo root
+const RM = matchMedia("(prefers-reduced-motion: reduce)");
+let REDUCED = RM.matches;
+(RM.addEventListener ? RM.addEventListener("change", e => { REDUCED = e.matches; refreshAmbient(); }) : null);
+let view = {x:0, y:0, k:0.3}, selected = null, selEdge = null, hoverNode = null, activeFlow = null, tab = "details";
+
+function el(tag, attrs, parent){ const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function esc(s){ return String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function srcLink(ref){ const [p, line, fn] = ref; const label = p + (line ? ":" + line : "") + (fn ? " " + fn : "");
+  return `<a class="src" href="${SRC_ROOT}${esc(p)}" target="_blank" rel="noopener">${esc(label)}</a>`; }
+function rich(s){ // `code` and [[node]] links in prose
+  return esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\[\[([a-z0-9_]+)\]\]/g, (m, id) => byId[id] ? `<a href="#" data-goto="${id}">${esc(byId[id].title)}</a>` : m); }
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+function bezier(x1, y1, x2, y2){ // CSS cubic-bezier as a JS easing (Newton + bisection)
+  const A = (a1, a2) => 1 - 3*a2 + 3*a1, B = (a1, a2) => 3*a2 - 6*a1, C = a1 => 3*a1;
+  const calc = (t, a1, a2) => ((A(a1,a2)*t + B(a1,a2))*t + C(a1))*t, slope = (t, a1, a2) => 3*A(a1,a2)*t*t + 2*B(a1,a2)*t + C(a1);
+  return x => { if (x <= 0) return 0; if (x >= 1) return 1; let t = x;
+    for (let i = 0; i < 6; i++){ const s = slope(t, x1, x2); if (Math.abs(s) < 1e-6) break; t -= (calc(t, x1, x2) - x) / s; }
+    if (t < 0 || t > 1 || Math.abs(calc(t, x1, x2) - x) > 1e-4){ let lo = 0, hi = 1; t = x; for (let i = 0; i < 30; i++){ const v = calc(t, x1, x2); if (Math.abs(v - x) < 1e-5) break; if (v < x) lo = t; else hi = t; t = (lo + hi)/2; } }
+    return calc(t, y1, y2); };
+}
+const EASE_IO = bezier(0.77, 0, 0.175, 1);   // --ease-in-out: on-screen movement (camera, packets)
+
+// ---------- render ----------
+const LINE_H = 15;
+function nodeHeight(n){ return Math.max(n.minH || 0, 30 + (n.sub ? 16 : 0) + (n.lines ? n.lines.length * LINE_H : 0) + 10); }
+for (const z of ZONES){
+  const g = el("g", {class:"zone z-" + z.kind}, world); z.g = g;
+  el("rect", {x:z.x, y:z.y, width:z.w, height:z.h, rx:18}, g);
+  const t = el("text", {x:z.x + 22, y:z.y + 42, class:"zt"}, g); t.textContent = z.title;
+  if (z.sub){ const s = el("text", {x:z.x + 24, y:z.y + 64, class:"zs"}, g); s.textContent = z.sub; }
+  g.addEventListener("click", ev => { if (moved < 5 && svg.classList.contains("lod0") && !activeFlow && !P){ ev.stopPropagation(); camTo(boxTarget({x:z.x, y:z.y, w:z.w, h:z.h}, 30, 1.0)); } });
+}
+for (const ln of LANES){   // horizontal feature lanes across the main row
+  const g = el("g", {class:"lane"}, world);
+  el("line", {x1:ln.x0, y1:ln.y, x2:ln.x1, y2:ln.y}, g);
+  const t = el("text", {x:ln.x0 + 22, y:ln.y + 30, class:"lane-t"}, g); t.textContent = ln.title;
+  const big = el("text", {x:ln.x0 + 30, y:ln.y + 74, class:"lane-big"}, g); big.textContent = ln.title;   // shown only zoomed out
+}
+const edgeLayer = el("g", {}, world), particleLayer = el("g", {}, world), nodeLayer = el("g", {}, world);
+for (const n of NODES){
+  n.h = nodeHeight(n);
+  const g = el("g", {class:`node ${n.tag || "confirmed"}`, "data-id":n.id, tabindex:0, role:"button", "aria-label":n.title}, nodeLayer);
+  el("rect", {x:n.x + 1, y:n.y + 3, width:n.w, height:n.h, rx:10, class:"shadow"}, g);
+  el("rect", {x:n.x - 6, y:n.y - 6, width:n.w + 12, height:n.h + 12, rx:14, class:"halo"}, g);
+  el("rect", {x:n.x, y:n.y, width:n.w, height:n.h, rx:9, class:"box"}, g);
+  el("rect", {x:n.x, y:n.y + 8, width:4, height:n.h - 16, rx:2, class:"bar"}, g);
+  let y = n.y + 23;
+  const t = el("text", {x:n.x + 14, y, class:"nt"}, g); t.textContent = n.title;
+  if (n.sub){ y += 17; const s = el("text", {x:n.x + 14, y, class:"ns"}, g); s.textContent = n.sub; }
+  for (const line of (n.lines || [])){ y += LINE_H; const l = el("text", {x:n.x + 14, y, class:"nl"}, g); l.textContent = line; }
+  const nf = FLAGS.filter(f => (f.nodes || []).includes(n.id)).length;
+  if (nf){ el("circle", {cx:n.x + n.w - 13, cy:n.y + 15, r:9, class:"flagdot"}, g); const ft = el("text", {x:n.x + n.w - 13, y:n.y + 18.5, "text-anchor":"middle", class:"flagtxt"}, g); ft.textContent = nf; }
+  n.g = g;
+  g.addEventListener("click", ev => { ev.stopPropagation(); select(n.id, true); });
+  g.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); ev.stopPropagation(); select(n.id, true); } });
+  g.addEventListener("pointerenter", ev => { if (ev.pointerType === "mouse"){ hoverNode = n.id; refreshAmbient(); } });
+  g.addEventListener("pointerleave", () => { if (hoverNode === n.id){ hoverNode = null; refreshAmbient(); } });
+}
+function anchor(n, side, off){ off = off || 0;
+  switch (side){ case "r": return [n.x + n.w, n.y + n.h/2 + off]; case "l": return [n.x, n.y + n.h/2 + off];
+    case "t": return [n.x + n.w/2 + off, n.y]; default: return [n.x + n.w/2 + off, n.y + n.h]; } }
+function sides(a, b){
+  const ax = a.x + a.w/2, ay = a.y + a.h/2, bx = b.x + b.w/2, by = b.y + b.h/2, dx = bx - ax, dy = by - ay;
+  const hGap = Math.max(b.x - (a.x + a.w), a.x - (b.x + b.w)), vGap = Math.max(b.y - (a.y + a.h), a.y - (b.y + b.h));
+  if (hGap > 24 && (hGap >= vGap || vGap < 24)) return dx > 0 ? ["r","l"] : ["l","r"];
+  return dy > 0 ? ["b","t"] : ["t","b"];
+}
+function roundPath(pts, r){ // polyline with rounded corners
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 1; i < pts.length - 1; i++){
+    const [x0,y0] = pts[i-1], [x1,y1] = pts[i], [x2,y2] = pts[i+1];
+    const l1 = Math.hypot(x1-x0, y1-y0), l2 = Math.hypot(x2-x1, y2-y1), rr = Math.min(r, l1/2, l2/2);
+    const a = [x1 - (x1-x0)/l1*rr, y1 - (y1-y0)/l1*rr], b = [x1 + (x2-x1)/l2*rr, y1 + (y2-y1)/l2*rr];
+    d += ` L${a[0]},${a[1]} Q${x1},${y1} ${b[0]},${b[1]}`;
+  }
+  const z = pts[pts.length-1]; return d + ` L${z[0]},${z[1]}`;
+}
+for (const e of EDGES){
+  const a = byId[e.from], b = byId[e.to];
+  if (!a || !b){ console.warn("bad edge", e); continue; }
+  const [sa, sb] = e.sides ? e.sides.split("") : sides(a, b);
+  const p1 = anchor(a, sa, e.o1), p2 = anchor(b, sb, e.o2);
+  let dstr;
+  if (e.pts){ // explicit route: waypoints; a waypoint [x, null] keeps the previous y, [null, y] keeps the previous x
+    const pts = [p1]; for (const [x, y] of e.pts){ const prev = pts[pts.length-1]; pts.push([x ?? prev[0], y ?? prev[1]]); }
+    const last = pts[pts.length-1]; if ((sb === "l" || sb === "r") && last[1] !== p2[1]) pts.push([last[0], p2[1]]);
+    else if ((sb === "t" || sb === "b") && last[0] !== p2[0]) pts.push([p2[0], last[1]]);
+    pts.push(p2); dstr = roundPath(pts, 12);
+  } else {
+    const d = e.d || Math.max(40, Math.min(220, Math.hypot(p2[0]-p1[0], p2[1]-p1[1]) * 0.45));
+    const vec = {r:[1,0], l:[-1,0], t:[0,-1], b:[0,1]};
+    const c1 = [p1[0] + vec[sa][0]*d, p1[1] + vec[sa][1]*d], c2 = [p2[0] + vec[sb][0]*d, p2[1] + vec[sb][1]*d];
+    dstr = `M${p1} C${c1} ${c2} ${p2}`;
+  }
+  const g = el("g", {class:`edge ${e.tag || "confirmed"}` + (e.label ? "" : " nolabel")}, edgeLayer);
+  const path = el("path", {d:dstr, "marker-end":"url(#arrow)", class:"vis"}, g);
+  const hit = el("path", {d:dstr, class:"hit"}, g);
+  g.addEventListener("click", ev => { if (moved >= 5) return; ev.stopPropagation(); selectEdge(e.idx); });   // the line, its wide hit area and its label
+  e.g = g; e.path = path;
+}
+// edge labels: first free spot along the arrow, nearest the preferred position; none free → no label on the canvas
+(function placeLabels(){
+  const cls = svg.getAttribute("class"); svg.setAttribute("class", "");
+  const hit = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+  const boxes = NODES.map(n => ({x:n.x - 4, y:n.y - 4, width:n.w + 8, height:n.h + 8})), placed = [];
+  for (const e of EDGES){
+    if (!e.label || !e.path) continue;
+    const g = e.g, path = e.path, L = path.getTotalLength(), pref = e.at ?? 0.5;
+    const t = el("text", {"text-anchor":"middle"}, g); t.textContent = e.label;
+    const cands = []; for (let f = 0.04; f <= 0.961; f += 0.02) cands.push(f);
+    cands.sort((a, b) => Math.abs(a - pref) - Math.abs(b - pref));
+    let box = null;
+    for (const f of cands){ const m = path.getPointAtLength(L * f); t.setAttribute("x", m.x); t.setAttribute("y", m.y + 4);
+      const bb = t.getBBox(), bx = {x:bb.x - 4, y:bb.y - 2, width:bb.width + 8, height:bb.height + 4};
+      if (!boxes.some(b => hit(b, bx)) && !placed.some(b => hit(b, bx))){ box = bx; break; } }
+    if (!box){ t.remove(); g.classList.add("nolabel"); e.labelHidden = true; continue; }
+    placed.push(box);
+    g.insertBefore(el("rect", {x:box.x, y:box.y, width:box.width, height:box.height, rx:4, class:"lb"}), t);
+  }
+  svg.setAttribute("class", cls);
+})();
+const defs = el("defs", {}, svg);
+const mk = el("marker", {id:"arrow", viewBox:"0 0 10 10", refX:9, refY:5, markerWidth:7, markerHeight:7, orient:"auto-start-reverse"}, defs);
+el("path", {d:"M0,0 L10,5 L0,10 z", fill:"var(--edge)"}, mk);
+const mkh = el("marker", {id:"arrowHot", viewBox:"0 0 10 10", refX:9, refY:5, markerWidth:6, markerHeight:6, orient:"auto-start-reverse"}, defs);
+el("path", {d:"M0,0 L10,5 L0,10 z", class:"hothead"}, mkh);
+const mk2 = el("marker", {id:"arrowL1", viewBox:"0 0 10 10", refX:8, refY:5, markerWidth:5, markerHeight:5, orient:"auto-start-reverse"}, defs);
+el("path", {d:"M0,0 L10,5 L0,10 z", class:"l1head"}, mk2);
+// ---------- Level 1 overlay: zone summaries + zone-to-zone arrows ----------
+const l1 = el("g", {class:"l1"}, world);
+for (const z of ZONES){
+  const g = el("g", {class:"l1zone z-" + z.kind}, l1);
+  const L1 = window.MAP.L1 || {title:90, first:160, gap:58};
+  const t = el("text", {x:z.x + 34, y:z.y + L1.title, class:"l1t"}, g); t.textContent = z.l1t || z.title;
+  (z.l1 || []).forEach((line, i) => { const s = el("text", {x:z.x + 36, y:z.y + L1.first + i*L1.gap, class:"l1s"}, g); s.textContent = line; });
+}
+for (const zl of (window.MAP.ZLINKS || [])){
+  const g = el("g", {class:"l1link" + (zl.tag ? " " + zl.tag : "")}, l1);
+  const p = el("path", {d: zl.d, "marker-end":"url(#arrowL1)"}, g);
+  if (zl.label){ const L = p.getTotalLength(), m = p.getPointAtLength(L * (zl.at ?? 0.5));
+    const t = el("text", {x:m.x + (zl.dx || 0), y:m.y + (zl.dy ?? -14), "text-anchor":zl.anchor || "middle"}, g); t.textContent = zl.label; }
+}
+
+// ---------- animation clock: one rAF loop, only while something moves, stopped when the tab is hidden ----------
+let raf = 0, last = 0;
+const waits = new Set();
+function kick(){ if (!raf && !document.hidden){ last = performance.now(); raf = requestAnimationFrame(tick); } }
+function tick(now){
+  raf = 0; const dt = Math.min(50, now - last); last = now;
+  if (cam) stepCam(dt);
+  for (const w of [...waits]){ if (w.pausable && P && !P.playing) continue; w.left -= dt; if (w.left <= 0){ waits.delete(w); w.resolve(true); } }
+  const live = stepParticles(dt);
+  if (cam || waits.size || live) raf = requestAnimationFrame(tick);
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden){ cancelAnimationFrame(raf); raf = 0; } else kick(); });
+function wait(ms, pausable){ return new Promise(resolve => { waits.add({left: ms, pausable, resolve}); kick(); }); }
+function cancelWaits(){ for (const w of waits) w.resolve(false); waits.clear(); }
+
+// ---------- camera ----------
+const BOUNDS = (() => { let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for (const z of ZONES){ x0=Math.min(x0,z.x); y0=Math.min(y0,z.y); x1=Math.max(x1,z.x+z.w); y1=Math.max(y1,z.y+z.h);} return {x:x0-30,y:y0-30,w:x1-x0+60,h:y1-y0+60}; })();
+let lastLod = -1, lastPct = -1, cam = null;
+const zoomlvl = document.getElementById("zoomlvl");
+function apply(){
+  world.setAttribute("transform", `translate(${view.x},${view.y}) scale(${view.k})`);
+  const lod = view.k < 0.5 ? 0 : view.k < 0.95 ? 1 : 2;
+  if (lod !== lastLod){ lastLod = lod; svg.classList.toggle("lod0", lod === 0); svg.classList.toggle("lod1", lod === 1); svg.classList.toggle("lod2", lod === 2); measureBadges(); }
+  const pct = Math.round(view.k * 100);
+  if (pct !== lastPct){ lastPct = pct; zoomlvl.textContent = ["Level 1 · system overview", "Level 2 · components & flows", "Level 3 · files, functions, I/O"][lod] + ` · ${pct}%`; }
+  placeOverlay();
+}
+function srect(){ return stage.getBoundingClientRect(); }
+// The camera frames the part of the stage the step card and the player leave free.
+function safe(){ const r = srect(); let l = 0, t = 0, b = 0;
+  const ex = document.getElementById("explain"), pl = document.getElementById("player");
+  if (ex && ex.classList.contains("show")){ if (r.width > 900) l = ex.offsetWidth + 28; else t = ex.offsetHeight + 16; }
+  if (pl && pl.classList.contains("show")) b = pl.offsetHeight + 24;
+  return {w: Math.max(120, r.width - l), h: Math.max(120, r.height - t - b), cx: l + (r.width - l) / 2, cy: t + (r.height - t - b) / 2}; }
+function centerOf(v){ const s = safe(); return {cx:(s.cx - v.x)/v.k, cy:(s.cy - v.y)/v.k, k:v.k}; }
+function viewOf(c){ const s = safe(); return {k:c.k, x:s.cx - c.cx*c.k, y:s.cy - c.cy*c.k}; }
+function fitBox(b, pad){ view = boxTarget(b, pad ?? 40, 1.6); apply(); }
+function boxTarget(b, pad, kmax){ const s = safe(); pad = pad ?? 60;
+  const k = Math.min((s.w - pad*2)/b.w, (s.h - pad*2)/b.h, kmax ?? 1.4);
+  return {k, x: s.cx - (b.x + b.w/2)*k, y: s.cy - (b.y + b.h/2)*k}; }
+// Fly the camera: ease-in-out on centre and log-zoom; long jumps pull back mid-flight so you keep your bearings.
+function camTo(target, opt){ opt = opt || {};
+  return new Promise(resolve => {
+    stopCam();
+    const a = centerOf(view), b = centerOf(target), r = srect();
+    const travel = Math.hypot(b.cx - a.cx, b.cy - a.cy) * Math.min(a.k, b.k), zoomD = Math.abs(Math.log(b.k / a.k));
+    if (REDUCED || (travel < 1 && zoomD < 0.005)){ view = target; apply(); resolve(true); return; }
+    const dur = opt.dur ?? clamp(420 + travel * 0.45 + zoomD * 260, 500, 900);
+    const dip = travel > r.width * 0.7 ? Math.min(0.4, 0.12 + (travel / r.width - 0.7) * 0.35) : 0;
+    cam = {a, b, t:0, dur, dip, resolve}; kick();
+  });
+}
+function stepCam(dt){
+  cam.t += dt; const p = Math.min(1, cam.t / cam.dur), e = EASE_IO(p), {a, b} = cam;
+  const k = Math.exp(lerp(Math.log(a.k), Math.log(b.k), e)) * (1 - cam.dip * Math.sin(Math.PI * e));
+  view = viewOf({cx: lerp(a.cx, b.cx, e), cy: lerp(a.cy, b.cy, e), k}); apply();
+  if (p >= 1){ const res = cam.resolve; cam = null; res(true); }
+}
+function stopCam(){ if (cam){ const res = cam.resolve; cam = null; res(false); } }
+function zoomAt(f, cx, cy){ const k = clamp(view.k * f, 0.08, 3), r = k / view.k;
+  view = {k, x: cx - (cx - view.x)*r, y: cy - (cy - view.y)*r}; apply(); }
+function zoomBy(f){ const r = srect(), k = clamp(view.k * f, 0.08, 3), q = k / view.k;
+  camTo({k, x: r.width/2 - (r.width/2 - view.x)*q, y: r.height/2 - (r.height/2 - view.y)*q}, {dur: 320}); }
+function userTookControl(){ stopCam(); if (P && P.playing) pause(); }
+stage.addEventListener("wheel", ev => { ev.preventDefault(); userTookControl(); const r = srect();
+  zoomAt(Math.exp(-ev.deltaY * (ev.ctrlKey ? 0.01 : 0.0015)), ev.clientX - r.left, ev.clientY - r.top); }, {passive:false});
+const ptrs = new Map(); let pinch = null, moved = 0;
+stage.addEventListener("pointerdown", ev => { if (ev.target.closest("#explain,#player")) return;
+  ptrs.set(ev.pointerId, {x:ev.clientX, y:ev.clientY}); moved = 0;   // capture only once a drag starts, so clicks reach boxes and arrows
+  if (ptrs.size === 2){ const [a, b] = [...ptrs.values()]; pinch = {d: Math.hypot(a.x-b.x, a.y-b.y), k: view.k}; for (const id of ptrs.keys()) try { stage.setPointerCapture(id); } catch(e){} }
+  stage.classList.add("dragging"); });
+stage.addEventListener("pointermove", ev => { if (!ptrs.has(ev.pointerId)) return; const prev = ptrs.get(ev.pointerId), cur = {x:ev.clientX, y:ev.clientY};
+  ptrs.set(ev.pointerId, cur);
+  if (ptrs.size === 2 && pinch){ userTookControl(); const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x-b.x, a.y-b.y), r = srect();
+    zoomAt((pinch.k * d / pinch.d) / view.k, (a.x+b.x)/2 - r.left, (a.y+b.y)/2 - r.top); return; }
+  moved += Math.abs(cur.x-prev.x) + Math.abs(cur.y-prev.y);
+  if (moved >= 5){ if (!stage.hasPointerCapture(ev.pointerId)) stage.setPointerCapture(ev.pointerId);
+    userTookControl(); view.x += cur.x - prev.x; view.y += cur.y - prev.y; apply(); } });
+function up(ev){ ptrs.delete(ev.pointerId); if (ptrs.size < 2) pinch = null; if (!ptrs.size) stage.classList.remove("dragging"); }
+stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up);
+stage.addEventListener("click", ev => { if (moved < 5 && ev.target === svg) clearSelection(); }, true);
+nodeLayer.addEventListener("click", ev => { if (moved >= 5) ev.stopImmediatePropagation(); }, true);
+document.getElementById("zoomIn").onclick = () => zoomBy(1.3);
+document.getElementById("zoomOut").onclick = () => zoomBy(1/1.3);
+document.getElementById("fit").onclick = () => fitAll();
+function fitAll(){ return camTo(boxTarget(BOUNDS, 30, 1.6)); }
+window.addEventListener("resize", () => { if (!selected && !activeFlow && !P) fitBox(BOUNDS, 30); else placeOverlay(); });
+
+// ---------- theme ----------
+document.getElementById("theme").onclick = () => { const root = document.documentElement;
+  const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme = dark ? "light" : "dark"; try { localStorage.setItem("copilot-archmap-theme", root.dataset.theme); } catch(e){} };
+try { const t = localStorage.getItem("copilot-archmap-theme"); if (t) document.documentElement.dataset.theme = t; } catch(e){}
+
+// ---------- particles: sampled paths, a small pool of circles, positions written once per frame ----------
+function sampler(e){ if (e._s) return e._s; const L = e.path.getTotalLength(), n = Math.max(2, Math.ceil(L / 10));
+  const xs = new Float32Array(n + 1), ys = new Float32Array(n + 1);
+  for (let i = 0; i <= n; i++){ const p = e.path.getPointAtLength(L * i / n); xs[i] = p.x; ys[i] = p.y; }
+  return (e._s = {L, n, xs, ys}); }
+function ptAt(e, d){ const s = sampler(e), f = clamp(d / s.L, 0, 1) * s.n, i = Math.min(s.n - 1, Math.floor(f)), t = f - i;
+  return [s.xs[i] + (s.xs[i+1] - s.xs[i]) * t, s.ys[i] + (s.ys[i+1] - s.ys[i]) * t]; }
+const pool = []; let used = 0;
+function dot(x, y, rpx, cls){
+  let c = pool[used]; if (!c){ c = el("circle", {class:"pt"}, particleLayer); c._cls = ""; pool.push(c); }
+  used++; if (c._cls !== cls){ c.setAttribute("class", "pt " + cls); c._cls = cls; }
+  c.setAttribute("cx", x.toFixed(1)); c.setAttribute("cy", y.toFixed(1)); c.setAttribute("r", (rpx / view.k).toFixed(2));
+  if (c._hid){ c.removeAttribute("visibility"); c._hid = false; } }
+let streams = [], packet = null;
+function stepParticles(dt){
+  used = 0;
+  if (!REDUCED){
+    for (const s of streams){ const L = sampler(s.e).L; s.t = (s.t + dt * s.speed / 1000) % L;
+      for (let i = 0; i < s.count; i++){ const [x, y] = ptAt(s.e, (s.t + i * L / s.count) % L); dot(x, y, s.r, s.cls); } }
+    if (packet) stepPacket(dt);
+  }
+  for (let i = used; i < pool.length; i++) if (!pool[i]._hid){ pool[i].setAttribute("visibility", "hidden"); pool[i]._hid = true; }
+  return !REDUCED && (streams.length > 0 || !!packet);
+}
+// a packet travels along a chain of edges (forward, or backward for a reply), styled by each edge's status
+function travel(chain){
+  return new Promise(resolve => {
+    if (REDUCED || !chain.length){ resolve(true); return; }
+    const segs = chain.map(c => ({...c, L: sampler(c.e).L})), total = segs.reduce((a, s) => a + s.L, 0);
+    const dur = clamp(380 + total * view.k * 1.1, 650, 1700);
+    packet = {segs, total, t:0, dur, resolve}; kick();
+  });
+}
+function stepPacket(dt){
+  const pk = packet; if (P && !P.playing && !P.manual) return drawPacket(pk);
+  pk.t += dt; drawPacket(pk);
+  if (pk.t >= pk.dur){ packet = null; pk.resolve(true); }
+}
+function packetPoint(pk, s){ let acc = 0;
+  for (const g of pk.segs){ if (s <= acc + g.L || g === pk.segs[pk.segs.length-1]){ const d = clamp(s - acc, 0, g.L); return [...ptAt(g.e, g.rev ? g.L - d : d), g]; } acc += g.L; } }
+function drawPacket(pk){
+  const s = EASE_IO(Math.min(1, pk.t / pk.dur)) * pk.total;
+  for (const [back, r, kind] of [[0, 13, "halo"], [28 / view.k, 3, "trail"], [14 / view.k, 4, "trail"], [0, 6, "head"]]){
+    if (s - back < 0) continue;
+    const [x, y, g] = packetPoint(pk, s - back), tag = g.e.tag && g.e.tag !== "confirmed" ? " " + g.e.tag : "";
+    const hollow = (g.rev || tag) && kind === "head";
+    dot(x, y, r, (hollow ? "hollow" : kind) + tag);
+  }
+}
+function cancelPacket(){ if (packet){ const p = packet; packet = null; p.resolve(false); } }
+function refreshAmbient(){
+  const want = new Map();
+  const add = (e, cls, speed, r) => { if (!e.path || want.has(e.idx)) return; want.set(e.idx, {e, cls, speed, r}); };
+  const tagCls = e => e.tag && e.tag !== "confirmed" ? " " + e.tag : "";
+  if (P && P.live) for (const c of P.live) add(c.e, "amb" + tagCls(c.e), 150, 3.2);
+  if (P && P.mode === "tour" && P.stageEdges) for (const e of P.stageEdges) add(e, "amb" + tagCls(e), 70, 2.6);
+  else if (activeFlow) for (const e of EDGES) if ((e.flows || []).includes(activeFlow)) add(e, "amb" + tagCls(e), 60, 2.4);
+  if (selEdge != null) add(EDGES[selEdge], "amb" + tagCls(EDGES[selEdge]), 90, 3);
+  for (const id of [hoverNode, selected]) if (id) for (const e of EDGES) if (e.from === id || e.to === id) add(e, "near", 55, 2.4);
+  for (const e of EDGES) e.g && e.g.classList.toggle("near", !!(hoverNode || selected) && (e.from === hoverNode || e.to === hoverNode || e.from === selected || e.to === selected));
+  const old = new Map(streams.map(s => [s.e.idx, s]));
+  streams = [...want.values()].map(w => { const o = old.get(w.e.idx);
+    const L = sampler(w.e).L; return {e: w.e, cls: w.cls, speed: w.speed, r: w.r, count: clamp(Math.round(L / 420), 1, 3), t: o ? o.t : Math.random() * L}; });
+  kick();
+}
+
+// ---------- screen-space overlay (step badges, "runs on" pill): constant size at every zoom ----------
+let badges = [];
+const proc = el("g", {class:"proc idle"}, overlay);
+const procRect = el("rect", {rx:11, height:22}, proc), procDot = el("circle", {r:4, class:"dot"}, proc), procSpin = el("circle", {r:6, class:"spin"}, proc), procText = el("text", {}, proc);
+let procNode = null, procW = 0;
+function measureBadges(){ for (const b of badges){ const bb = b.t.getBBox(), px = 7; b.w = bb.width + px * 2;
+  b.r.setAttribute("x", 0); b.r.setAttribute("y", -11); b.r.setAttribute("width", b.w); b.r.setAttribute("height", 22); b.r.setAttribute("rx", 11); b.t.setAttribute("x", px); b.t.setAttribute("y", 0); } }
+function placeOverlay(){
+  for (const b of badges){ const n = b.n; b.g.setAttribute("transform", `translate(${(n.x * view.k + view.x - 4).toFixed(1)},${(n.y * view.k + view.y - 4).toFixed(1)})`); }
+  if (procNode){ const n = procNode; proc.setAttribute("transform", `translate(${((n.x + n.w) * view.k + view.x - procW - 8).toFixed(1)},${(n.y * view.k + view.y - 11).toFixed(1)})`); }   // on the box's top edge, right side
+}
+function showProc(n, label, busy){
+  procNode = n; procText.textContent = label; procText.setAttribute("x", 24); procText.setAttribute("y", 11);
+  const w = procW = procText.getComputedTextLength() + 36; procRect.setAttribute("width", w);
+  procDot.setAttribute("cx", 12); procDot.setAttribute("cy", 11); procSpin.setAttribute("cx", 12); procSpin.setAttribute("cy", 11);
+  proc.classList.toggle("idle", !busy); proc.classList.add("show"); placeOverlay(); }
+function hideProc(){ proc.classList.remove("show"); procNode = null; }
+
+// ---------- node states ----------
+let activeNodes = [];
+function setActive(ids){
+  for (const id of activeNodes) if (!ids.includes(id)){ const g = byId[id].g; g.classList.remove("st-active"); g.classList.add("st-done"); setTimeout(() => g.classList.remove("st-done"), 650); }
+  activeNodes = ids.slice(); for (const id of ids) byId[id].g.classList.add("st-active");
+}
+function clearStates(){ for (const n of NODES) n.g.classList.remove("st-active", "st-done", "stage-on"); activeNodes = []; hideProc();
+  for (const e of EDGES) e.g && e.g.classList.remove("live", "stage-on"); for (const z of ZONES) z.g.classList.remove("zon"); }
+
+// ---------- selection & panels ----------
+function clearSelection(){ if (selected) byId[selected].g.classList.remove("sel"); selected = null;
+  if (selEdge != null){ EDGES[selEdge].g.classList.remove("esel"); selEdge = null; } refreshAmbient(); if (tab === "details") renderPane(); setHash(); }
+function select(id, center){ if (selEdge != null){ EDGES[selEdge].g.classList.remove("esel"); selEdge = null; }
+  if (selected) byId[selected].g.classList.remove("sel"); selected = id; byId[id].g.classList.add("sel");
+  showTab("details"); setHash(); refreshAmbient();
+  if (center){ const n = byId[id]; camTo(viewOf({cx: n.x + n.w/2, cy: n.y + n.h/2, k: view.k < 0.6 ? 0.95 : view.k})); } }   // centre on it; zoom in only from the overview
+function selectEdge(i){ if (selected){ byId[selected].g.classList.remove("sel"); selected = null; }
+  if (selEdge != null) EDGES[selEdge].g.classList.remove("esel"); selEdge = i; EDGES[i].g.classList.add("esel");
+  showTab("details"); refreshAmbient(); }
+function showTab(t){ tab = t; for (const b of document.querySelectorAll(".tabs button")) b.setAttribute("aria-selected", b.dataset.tab === t); renderPane(); }
+for (const b of document.querySelectorAll(".tabs button")) b.onclick = () => showTab(b.dataset.tab);
+pane.addEventListener("click", ev => {
+  const st = ev.target.closest("[data-step]"); if (st && !ev.target.closest("a")){ const f = st.dataset.flowid; if (!P || P.id !== f) openFlow(f, false); go(+st.dataset.step, true); return; }
+  const a = ev.target.closest("[data-goto]"); if (a){ ev.preventDefault(); select(a.dataset.goto, true); return; }
+  const ee = ev.target.closest("[data-edge]"); if (ee){ ev.preventDefault(); selectEdge(+ee.dataset.edge); return; }
+  const f = ev.target.closest("[data-flow]"); if (f){ openFlow(f.dataset.flow, f.dataset.play === "1"); return; }
+  if (ev.target.closest("[data-tour]")){ openTour(); return; }
+  const fl = ev.target.closest("[data-flag]"); if (fl){ const F = flagById[fl.dataset.flag]; if (F.nodes && F.nodes.length) focusNodes(F.nodes); return; } });
+function bboxOf(ids, pad){ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for (const id of ids){ const n = byId[id]; if (!n) continue; x0=Math.min(x0,n.x); y0=Math.min(y0,n.y); x1=Math.max(x1,n.x+n.w); y1=Math.max(y1,n.y+n.h); }
+  pad = pad ?? 80; return x0 < 1e9 ? {x:x0-pad, y:y0-pad, w:x1-x0+2*pad, h:y1-y0+2*pad} : null; }
+function focusNodes(ids, kmax){ const b = bboxOf(ids); return b ? camTo(boxTarget(b, 30, kmax ?? 1.25)) : Promise.resolve(true); }
+const DLABEL = {what:"What", files:"Code", route:"Route", thread:"Thread", reads:"Reads", writes:"Writes", disk:"Disk", trigger:"Trigger", input:"Input", output:"Output", deps:"Depends on", errors:"Errors"};
+function kvHtml(d, keys){ let h = "";
+  for (const k of keys){ if (!d[k]) continue;
+    const v = k === "files" ? d.files.map(srcLink).join("<br>") : Array.isArray(d[k]) ? d[k].map(rich).join("<br>") : rich(d[k]);
+    h += `<dt>${DLABEL[k]}</dt><dd>${v}</dd>`; }
+  return h ? `<dl class="kv">${h}</dl>` : ""; }
+function renderDetails(){
+  if (selEdge != null) return renderEdge(EDGES[selEdge]);
+  if (!selected) return INTRO;
+  const n = byId[selected], d = n.d || {};
+  let h = `<h2>${esc(n.title)}</h2><p><span class="chip ${n.tag||"confirmed"}">${esc(n.tag||"confirmed")}</span> <span class="muted">${esc(zoneById[n.zone]?.title || "")}</span></p>`;
+  if (d.what) h += `<p>${rich(d.what)}</p>`;
+  h += kvHtml(d, ["files","route","thread","trigger","input","output","reads","writes","disk","deps","errors"]);
+  if (d.notes) h += `<h3>Notes</h3>` + d.notes.map(x => `<p>${rich(x)}</p>`).join("");
+  const fl = FLAGS.filter(f => (f.nodes||[]).includes(n.id));
+  if (fl.length) h += `<h3>Flags on this node</h3><ul class="list">` + fl.map(flagItem).join("") + `</ul>`;
+  const inF = FLOWS.filter(f => f.steps.some(s => s.n === n.id));
+  if (inF.length) h += `<h3>Appears in flows</h3>` + inF.map(f => `<button data-flow="${f.id}" data-play="1" style="margin:0 6px 6px 0">▶ ${esc(f.name)}</button>`).join("");
+  const outs = EDGES.filter(e => e.from === n.id), ins = EDGES.filter(e => e.to === n.id);
+  if (ins.length || outs.length){ h += `<h3>Connections</h3>`;
+    h += ins.map(e => `<div>← <a href="#" data-goto="${e.from}">${esc(byId[e.from].title)}</a> <a href="#" class="muted" data-edge="${e.idx}">${esc(e.label || "(arrow)")}</a></div>`).join("");
+    h += outs.map(e => `<div>→ <a href="#" data-goto="${e.to}">${esc(byId[e.to].title)}</a> <a href="#" class="muted" data-edge="${e.idx}">${esc(e.label || "(arrow)")}</a></div>`).join(""); }
+  return h;
+}
+function renderEdge(e){
+  const a = byId[e.from], b = byId[e.to], tag = e.tag || "confirmed";
+  let h = `<h2>${esc(a.title)} → ${esc(b.title)}</h2><p><span class="chip ${tag}">${esc(tag)}</span> <span class="muted">arrow = direction of the call or data</span></p>`;
+  h += `<p>${e.label ? rich(e.label) : '<span class="muted">No label on this arrow; see both ends below.</span>'}</p>`;
+  if (tag !== "confirmed") h += `<p class="ex-note">This connection is <b>${esc(tag)}</b>, not a confirmed runtime call. Packets on it are drawn hollow and ${tag === "inferred" ? "dotted amber" : "dashed purple"}.</p>`;
+  const fl = (e.flows || []).map(id => flowById[id]).filter(Boolean);
+  if (fl.length) h += `<h3>Used in flows</h3>` + fl.map(f => `<button data-flow="${f.id}" data-play="1" style="margin:0 6px 6px 0">▶ ${esc(f.name)}</button>`).join("");
+  for (const [lab, n] of [["From", a], ["To", b]]){
+    h += `<h3>${lab}: <a href="#" data-goto="${n.id}">${esc(n.title)}</a></h3>`;
+    if (n.d && n.d.what) h += `<p>${rich(n.d.what)}</p>`;
+    h += kvHtml(n.d || {}, ["files"]); }
+  return h;
+}
+function flagItem(f){ return `<li data-flag="${f.id}"><span class="sev ${f.sev}">${esc(f.sev)}</span> <strong>${esc(f.title)}</strong><p style="margin:4px 0">${rich(f.text)}</p><div>${(f.refs||[]).map(srcLink).join(" · ")}</div></li>`; }
+function renderFlows(){
+  let h = `<h2>Workflows</h2><p class="muted">Pick one to highlight it and open the player; press ▶ to watch it run. Click any step to jump there.</p><ul class="list">`;
+  for (const f of FLOWS) h += `<li data-flow="${f.id}" class="${activeFlow === f.id ? "on" : ""}"><strong>${esc(f.name)}</strong> <span class="muted">· ${f.steps.length} steps</span><div class="muted">${esc(f.q)}</div></li>`;
+  h += `</ul>`;
+  if (activeFlow){ const f = flowById[activeFlow];
+    h += `<h3>${esc(f.name)}: steps</h3><ol class="steps">` + f.steps.map((s, i) => `<li data-step="${i}" data-flowid="${f.id}" class="${P && P.mode === "flow" && P.i === i ? "cur" : ""}">${rich(s.t)}${s.th ? `<div class="th">${esc(s.th)}</div>` : ""}</li>`).join("") + `</ol>`;
+    if (f.notes) h += `<h3>Notes</h3>` + f.notes.map(x => `<p>${rich(x)}</p>`).join(""); }
+  return h;
+}
+function renderFlags(){
+  const order = ["risk","rule","mismatch","dead","inferred"], names = {risk:"Risks / bugs", rule:"Rule or boundary breaks", mismatch:"Docs vs code mismatches", dead:"Dead / unused", inferred:"Inferred, not confirmed"};
+  let h = `<h2>Flags (${FLAGS.length})</h2><p class="muted">Everything unclear, unusual, broken or guessed. Click one to zoom to the nodes it concerns.</p>`;
+  for (const s of order){ const fs = FLAGS.filter(f => f.sev === s); if (!fs.length) continue;
+    h += `<h3>${names[s]} (${fs.length})</h3><ul class="list">` + fs.map(flagItem).join("") + `</ul>`; }
+  return h;
+}
+function renderData(){
+  let h = `<h2>Data model</h2><p class="muted">${rich(window.MAP.DATA_INTRO || "")}</p>`;
+  for (const e of ENTITIES){
+    h += `<div class="ent-card"><h4>${esc(e.name)}</h4><p style="margin:0 0 6px">${rich(e.what)}</p><table class="ent">`;
+    for (const [k, lab] of (window.MAP.ENTITY_FIELDS || [["store","Stored in"],["key","Key"],["created","Created by"],["updated","Updated by"],["read","Read by"],["screens","Screens"]]))
+      if (e[k]) h += `<tr><td>${lab}</td><td>${rich(e[k])}</td></tr>`;
+    h += `</table></div>`; }
+  return h;
+}
+function renderLegend(){
+  return `<h2>Legend</h2>
+  <h3>Status of each box and arrow</h3>
+  <p><span class="chip confirmed">confirmed</span> I read this code path. Solid border, green bar. Packets on confirmed arrows are solid dots.</p>
+  <p><span class="chip intended">intended</span> Described in docs or plans but not (fully) built. Dashed purple; packets hollow purple.</p>
+  <p><span class="chip dead">dead</span> Present but never called. Grey, faded.</p>
+  <p><span class="chip inferred">inferred</span> My best reading, not confirmed. Dotted amber; packets hollow amber.</p>
+  <p>A hollow packet is a <b>reply</b> travelling back along a call arrow (the arrow keeps pointing in the call direction). The orange number on a box counts the flags that concern it.</p>
+  <h3>Motion</h3><p>Moving dots show which way data or control goes on the active flow, the selected box or arrow, or the box under the pointer. Nothing moves when nothing is selected. The pill on the active box says where that step runs (browser, Next.js server, API process, database or the local AI); it spins while that process is working. With reduced motion on, the camera jumps and no dots move; every control still works.</p>
+  <h3>Zones</h3>${ZONES.map(z => `<p><strong>${esc(z.title)}</strong>: ${rich(z.legend || z.sub || "")}</p>`).join("")}
+  <h3>Levels of detail</h3><p>Zoomed out (Level 1) you see the zones and their summary arrows. Zoom in (Level 2) and boxes fade in with file and function names. Zoom further (Level 3) for one-line facts on every box and labels on every arrow. Click any box or arrow for the full detail.</p>
+  <h3>Keys</h3><p><code>Space</code> play / pause, <code>←</code>/<code>→</code> step, <code>R</code> restart, <code>+</code>/<code>-</code> zoom, <code>0</code> fit, <code>Esc</code> exit the player or clear the selection. A link like <code>#flow=roadmap</code> or <code>#node=m_rm_gen</code> opens straight to that view.</p>
+  <h3>Lanes</h3><p>The main row is cut into horizontal lanes, one per feature (accounts, roadmaps, project ideas, quizzes, dashboard). Read a lane left to right: screen → route → service → database or AI.</p>
+  <h3>Scope and sources</h3><p>${rich(window.MAP.SCOPE)}</p>`;
+}
+function renderPane(){ pane.innerHTML = {details:renderDetails, flows:renderFlows, flags:renderFlags, data:renderData, legend:renderLegend}[tab]();
+  pane.scrollTop = 0; pane.classList.remove("enter"); void pane.offsetWidth; pane.classList.add("enter"); }
+
+// ---------- flows (highlight) ----------
+const flowSel = document.getElementById("flowSel");
+flowSel.innerHTML = `<option value="">— none (whole system) —</option>` + FLOWS.map(f => `<option value="${f.id}">${esc(f.name)}</option>`).join("");
+flowSel.onchange = () => flowSel.value ? openFlow(flowSel.value, false) : exitPlayer();
+function setFlow(id){
+  activeFlow = id; flowSel.value = id || ""; badges.forEach(b => b.g.remove()); badges = [];
+  svg.classList.toggle("flowing", !!id);
+  for (const n of NODES) n.g.classList.remove("inflow");
+  for (const e of EDGES) e.g && e.g.classList.remove("inflow");
+  if (id){ const f = flowById[id];
+    const ids = new Set(f.steps.map(s => s.n));
+    for (const e of EDGES) if (e.g && (e.flows || []).includes(id)){ e.g.classList.add("inflow"); byId[e.from].g.classList.add("inflow"); byId[e.to].g.classList.add("inflow"); }
+    for (const n of NODES) if (ids.has(n.id)) n.g.classList.add("inflow");
+    const nums = {};
+    f.steps.forEach((s, i) => { (nums[s.n] = nums[s.n] || []).push(i); });
+    for (const nid in nums){ const n = byId[nid]; if (!n) continue;
+      const g = el("g", {class:"stepbadge"}, overlay); overlay.insertBefore(g, proc);
+      const r = el("rect", {}, g), t = el("text", {}, g);
+      const a = el("tspan", {}, t); a.textContent = nums[nid].map(i => i + 1).join(" · "); const bt = el("tspan", {class:"bt"}, t); bt.textContent = "  " + n.title;
+      badges.push({g, r, t, n, steps: nums[nid]}); }
+    measureBadges(); placeOverlay();
+  }
+  if (tab === "flows") renderPane();
+  refreshAmbient(); setHash();
+}
+
+// ---------- player: flows and the tour share one stepper ----------
+const PL = {root: document.getElementById("player"), kind: document.getElementById("plKind"), now: document.getElementById("plNow"), count: document.getElementById("plCount"),
+  track: document.getElementById("plTrack"), fill: document.getElementById("plFill"), play: document.getElementById("plPlay")};
+const explain = document.getElementById("explain"), exIn = explain.querySelector(".ex-in");
+let P = null;   // {mode, id, items, i, playing, manual, stepDone, dwelling, live, stageEdges}
+let GEN = 0;    // bumps on every step change or exit; stale async steps compare against it and stop
+function zoneIdsOf(ids){ return [...new Set(ids.map(id => byId[id] && byId[id].zone).filter(Boolean))]; }
+const W = id => (byId[id].d && byId[id].d.what) || "", Z = id => zoneById[id].legend || "";
+const introText = (INTRO.match(/<p>([\s\S]*?)<\/p>/) || [, ""])[1].replace(/<[^>]+>/g, "");
+const TOUR = (window.MAP.TOUR || []).map(t => ({...t, text: t.all ? [introText] : (t.text || []).map(s => s.startsWith("@what:") ? W(s.slice(6)) : s.startsWith("@zone:") ? Z(s.slice(6)) : s)}));
+function openFlow(id, autoplay){
+  if (P) exitPlayer(true);
+  setFlow(id);
+  P = {mode:"flow", id, items: flowById[id].steps, i:-1, playing:false, manual:false, stepDone:true, dwelling:false, live:[]};
+  clearStates(); buildTrack(); showPlayer(); updatePlayer(); PL.play.focus({preventScroll:true});
+  explainOverview();
+  showTab("flows");
+  if (autoplay){ fitAll().then(ok => { if (P && P.id === id && ok !== false) wait(REDUCED ? 0 : 450, false).then(() => { if (P && P.id === id) play(); }); }); }
+  else focusNodes(flowById[id].steps.map(s => s.n), 1.0);
+}
+function openTour(){
+  exitPlayer(true);
+  P = {mode:"tour", id:"tour", items: TOUR, i:-1, playing:false, manual:false, stepDone:true, dwelling:false, live:[], stageEdges:[]};
+  svg.classList.add("touring"); clearStates(); buildTrack(); showPlayer(); updatePlayer(); PL.play.focus({preventScroll:true}); play();
+}
+function exitPlayer(keepFlow){
+  if (!P) return; const wasFlow = P.mode === "flow";
+  GEN++; cancelWaits(); cancelPacket(); P = null; clearStates(); svg.classList.remove("touring");
+  PL.root.classList.remove("show"); explain.classList.remove("show"); stage.classList.remove("playing");
+  if (wasFlow && !keepFlow) setFlow(null); refreshAmbient(); if (tab === "flows") renderPane();
+}
+function showPlayer(){ PL.root.classList.add("show"); stage.classList.add("playing"); }
+function buildTrack(){
+  PL.track.querySelectorAll(".pl-dot").forEach(d => d.remove());
+  P.items.forEach((it, i) => { const b = document.createElement("button"); b.className = "pl-dot";
+    const label = P.mode === "flow" ? `${i + 1}. ${byId[it.n].title}` : `${i + 1}. ${it.title}`; b.title = label; b.setAttribute("aria-label", label);
+    b.onclick = () => go(i, true); PL.track.appendChild(b); });
+  PL.kind.textContent = P.mode === "flow" ? flowById[P.id].name : "Architecture tour";
+}
+function updatePlayer(){
+  if (!P) return; const n = P.items.length, i = P.i;
+  PL.count.textContent = `${Math.max(0, i + 1)} / ${n}`;
+  PL.now.textContent = i < 0 ? (P.mode === "flow" ? flowById[P.id].q : "Press play") : P.mode === "flow" ? stepTitle(i) : P.items[i].title;
+  PL.play.textContent = P.playing ? "⏸ Pause" : (i >= n - 1 && P.stepDone ? "↺ Replay" : "▶ Play");
+  PL.fill.style.transform = `scaleX(${n > 1 ? Math.max(0, i) / (n - 1) : 0})`;
+  PL.track.querySelectorAll(".pl-dot").forEach((d, j) => { d.classList.toggle("done", j < i); d.classList.toggle("cur", j === i); });
+  for (const b of badges) b.g.classList.toggle("cur", P.mode === "flow" && b.steps.includes(i));
+  svg.classList.toggle("playing-step", i >= 0); measureBadges(); placeOverlay();
+  if (tab === "flows") pane.querySelectorAll(".steps li").forEach((li, j) => { const on = P.mode === "flow" && j === i; li.classList.toggle("cur", on);
+    if (on) li.scrollIntoView({block:"nearest", behavior: REDUCED ? "auto" : "smooth"}); });
+}
+function stepTitle(i){ const s = P.items[i], link = linkFor(P.id, i);
+  const from = link.chain && link.chain.length ? byId[link.fromNode].title : (i > 0 && P.items[i-1].n !== s.n ? byId[P.items[i-1].n].title : null);
+  return from ? `${from} → ${byId[s.n].title}` : byId[s.n].title; }
+function play(){ if (!P) return;
+  if (P.i >= P.items.length - 1 && P.stepDone){ P.playing = true; go(0, false); return; }
+  P.playing = true; P.manual = false; updatePlayer(); kick();
+  if (P.i < 0) go(0, false); else if (P.stepDone && !P.dwelling) advanceAfterDwell(GEN); }
+function pause(){ if (!P) return; P.playing = false; P.manual = false; updatePlayer(); }
+function togglePlay(){ if (!P) return; P.playing ? pause() : play(); }
+function next(){ if (P && P.i < P.items.length - 1) go(P.i + 1, true); }
+function prev(){ if (P && P.i > 0) go(P.i - 1, true); }
+function restart(){ if (P) go(0, true); }
+async function go(i, manual){
+  if (!P) return; const my = ++GEN;
+  cancelWaits(); cancelPacket(); P.dwelling = false;
+  if (manual){ P.manual = true; }
+  P.i = i; P.stepDone = false; updatePlayer();
+  if (P.mode === "flow") await runFlowStep(i, my); else await runTourStep(i, my);
+  if (!P || my !== GEN) return;
+  P.stepDone = true; P.manual = false; updatePlayer();
+  if (P.playing) advanceAfterDwell(my);
+}
+async function advanceAfterDwell(my){
+  if (!P) return; P.dwelling = true;
+  const it = P.items[P.i], txt = P.mode === "flow" ? it.t : it.text.join(" ");
+  const ok = await wait(clamp(1200 + txt.length * 14, 2200, 5500), true);
+  if (!P || my !== GEN) return; P.dwelling = false;
+  if (!ok || !P.playing) return;
+  if (P.i < P.items.length - 1) go(P.i + 1, false);
+  else { P.playing = false; updatePlayer(); }
+}
+// Which arrows carry this step? Search the flow's own arrows (forward = call/data direction). A reply may run backwards
+// along a call arrow between the zones in MAP.CALL_ZONES (browser, API, services, AI); database arrows are never reversed.
+const CALL_ZONES = new Set(window.MAP.CALL_ZONES || []);
+const linkCache = {};
+function findChain(flowId, from, to){
+  if (from === to) return null;
+  const fe = EDGES.filter(e => e.path && (e.flows || []).includes(flowId));
+  const adj = {}; const push = (a, x) => (adj[a] = adj[a] || []).push(x);
+  for (const e of fe){ push(e.from, {e, to:e.to, rev:false, cost:1});
+    const za = byId[e.from].zone, zb = byId[e.to].zone;
+    if (CALL_ZONES.has(za) && CALL_ZONES.has(zb)) push(e.to, {e, to:e.from, rev:true, cost:1.6}); }   // replies run back along call arrows
+  let frontier = [{node:from, cost:0, chain:[]}]; const best = {[from]:0};
+  while (frontier.length){ frontier.sort((a, b) => a.cost - b.cost); const cur = frontier.shift();
+    if (cur.node === to) return cur.chain;
+    if (cur.chain.length >= 5) continue;
+    for (const s of (adj[cur.node] || [])){ const c = cur.cost + s.cost; if (best[s.to] !== undefined && best[s.to] <= c) continue; best[s.to] = c;
+      frontier.push({node:s.to, cost:c, chain:[...cur.chain, {e:s.e, rev:s.rev}]}); } }
+  return null;
+}
+function linkFor(flowId, i){ const key = flowId + ":" + i; if (linkCache[key]) return linkCache[key];
+  const steps = flowById[flowId].steps, to = steps[i].n; let out = {chain:null, fromNode:null, same: i > 0 && steps[i-1].n === to};
+  if (!out.same) for (let j = i - 1; j >= Math.max(0, i - 3); j--){ const c = findChain(flowId, steps[j].n, to); if (c){ out = {chain:c, fromNode:steps[j].n, same:false}; break; } }
+  return (linkCache[key] = out); }
+function busyThread(th){ return new RegExp(window.MAP.BUSY || "thread|process", "i").test(th || "") && !/^browser/i.test(th || ""); }
+async function runFlowStep(i, my){
+  const s = P.items[i], n = byId[s.n], link = linkFor(P.id, i);
+  for (const e of EDGES) e.g && e.g.classList.remove("live");
+  P.live = link.chain || []; refreshAmbient();
+  explainFlowStep(i, link);
+  hideProc();
+  const ids = [s.n, ...(link.chain || []).flatMap(c => [c.e.from, c.e.to])];
+  const wide = boxTarget(bboxOf(ids, 70), 40, 1.05);
+  await camTo(wide);
+  if (!P || my !== GEN) return;
+  if (link.chain){ for (const c of link.chain) c.e.g.classList.add("live"); if (link.fromNode) setActive([link.fromNode]); await travel(link.chain); }
+  if (!P || my !== GEN) return;
+  setActive([s.n]);
+  if (s.th) showProc(n, s.th, busyThread(s.th));
+  if (wide.k < 0.75) await camTo(boxTarget(bboxOf([s.n], 110), 40, 1.0));
+}
+async function runTourStep(i, my){
+  const st = P.items[i]; clearStates();
+  const ids = st.all ? [] : st.nodes.filter(id => byId[id]);
+  const set = new Set(ids);
+  for (const id of ids) byId[id].g.classList.add("stage-on");
+  if (st.zone) zoneById[st.zone].g.classList.add("zon");
+  P.stageEdges = EDGES.filter(e => e.path && set.has(e.from) && set.has(e.to));
+  for (const e of P.stageEdges) e.g.classList.add("stage-on");
+  svg.classList.toggle("touring", !st.all);
+  P.live = []; refreshAmbient(); explainTour(i);
+  if (st.all){ await fitAll(); return; }
+  const z = st.zone ? zoneById[st.zone] : null, b = bboxOf(ids, 70);
+  const box = z ? {x: Math.min(z.x, b.x), y: Math.min(z.y, b.y), w: Math.max(z.x + z.w, b.x + b.w) - Math.min(z.x, b.x), h: Math.max(z.y + z.h, b.y + b.h) - Math.min(z.y, b.y)} : b;
+  await camTo(boxTarget(box, 40, 1.05));
+  if (!P || my !== GEN) return;
+  setActive(ids.slice(0, 1));
+}
+// ---------- "Explain this step" card: built only from the map's data ----------
+function explainShow(html){ exIn.innerHTML = html; explain.classList.add("show"); explain.classList.remove("swap"); void explain.offsetWidth; explain.classList.add("swap"); }
+function explainOverview(){ const f = flowById[P.id];
+  explainShow(`<div class="ex-kicker">${esc(f.name)}</div><div class="ex-title">${esc(f.q)}</div><div class="ex-body"><p>${f.steps.length} steps. Press <b>▶ Play</b> (Space) to watch it run, or use ← → to step.</p></div>${exFoot(null)}`); }
+function exFoot(nodeId){ return `<div class="ex-foot">${nodeId ? `<button data-full="${nodeId}">Full details</button>` : ""}<button data-min>${explain.classList.contains("min") ? "Show" : "Hide"} text</button></div>`; }
+function explainFlowStep(i, link){
+  const s = P.items[i], n = byId[s.n], d = n.d || {}, tag = n.tag || "confirmed";
+  const from = link.chain && link.chain.length ? byId[link.fromNode] : null;
+  const kicker = `${esc(flowById[P.id].name)} · step ${i + 1}/${P.items.length}`;
+  const title = from ? `${esc(from.title)} → ${esc(n.title)}` : esc(n.title);
+  let body = `<div class="ex-sec">What is happening?</div><p>${rich(s.t)}</p>`;
+  const odd = (link.chain || []).filter(c => c.e.tag && c.e.tag !== "confirmed");
+  if (odd.length) body += `<p class="ex-note">Travels over ${odd.map(c => `an <b>${esc(c.e.tag)}</b> arrow (${esc(byId[c.e.from].title)} → ${esc(byId[c.e.to].title)})`).join(", ")}: not a confirmed runtime call.</p>`;
+  if ((link.chain || []).some(c => c.rev)) body += `<p class="muted" style="font-size:12px">Hollow packet = the reply travelling back along the call arrow.</p>`;
+  if (!link.chain && !link.same && i > 0) body += `<p class="muted" style="font-size:12px">No arrow on the map links this step to the previous one, so nothing travels; the camera just moves here.</p>`;
+  const kv = {files: (d.files || []).slice(0, 3), thread: s.th || d.thread, reads: d.reads, writes: d.writes || d.disk};
+  let rows = ""; if (kv.files.length) rows += `<dt>Implementation</dt><dd>${kv.files.map(srcLink).join("<br>")}</dd>`;
+  if (kv.thread) rows += `<dt>Runs on</dt><dd>${rich(kv.thread)}</dd>`;
+  for (const k of ["reads","writes"]) if (kv[k]) rows += `<dt>${k === "reads" ? "Reads" : "Writes"}</dt><dd>${(Array.isArray(kv[k]) ? kv[k] : [kv[k]]).map(rich).join("<br>")}</dd>`;
+  if (rows) body += `<dl class="kv">${rows}</dl>`;
+  explainShow(`<div class="ex-kicker">${kicker} <span class="chip ${tag}">${esc(tag)}</span></div><div class="ex-title">${title}</div><div class="ex-body">${body}</div>${exFoot(n.id)}`);
+}
+function explainTour(i){
+  const st = P.items[i];
+  const chips = st.all ? "" : `<div class="ex-sec">Components</div><div class="ex-chips">${st.nodes.filter(id => byId[id]).map(id => `<button data-full="${id}">${esc(byId[id].title)}</button>`).join("")}</div>`;
+  explainShow(`<div class="ex-kicker">Architecture tour · ${i + 1}/${P.items.length}</div><div class="ex-title">${esc(st.title)}</div><div class="ex-body">${st.text.filter(Boolean).map(t => `<p>${rich(t)}</p>`).join("")}${chips}</div>${exFoot(null)}`);
+}
+explain.addEventListener("click", ev => {
+  const f = ev.target.closest("[data-full]"); if (f){ select(f.dataset.full, false); return; }
+  if (ev.target.closest("[data-min]")){ explain.classList.toggle("min"); ev.target.textContent = explain.classList.contains("min") ? "Show text" : "Hide text"; return; }
+  const a = ev.target.closest("[data-goto]"); if (a){ ev.preventDefault(); select(a.dataset.goto, true); } });
+PL.play.onclick = togglePlay;
+document.getElementById("plNext").onclick = next;
+document.getElementById("plPrev").onclick = prev;
+document.getElementById("plRestart").onclick = restart;
+document.getElementById("plClose").onclick = () => exitPlayer(false);
+document.getElementById("startMain").onclick = () => openFlow(window.MAP.MAIN_FLOW, true);
+document.getElementById("startTour").onclick = openTour;
+
+// ---------- keyboard ----------
+document.addEventListener("keydown", ev => {
+  if (ev.target.matches("input,select,textarea") || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  const onButton = ev.target.matches("button, [role=button]");
+  if (ev.key === " " && P && !onButton){ ev.preventDefault(); togglePlay(); }
+  else if (ev.key === "ArrowRight" && P){ ev.preventDefault(); next(); }
+  else if (ev.key === "ArrowLeft" && P){ ev.preventDefault(); prev(); }
+  else if ((ev.key === "r" || ev.key === "R") && P) restart();
+  else if (ev.key === "+" || ev.key === "=") zoomBy(1.3);
+  else if (ev.key === "-") zoomBy(1/1.3);
+  else if (ev.key === "0") fitAll();
+  else if (ev.key === "Escape"){ if (P) exitPlayer(false); else { if (activeFlow) setFlow(null); clearSelection(); } }
+});
+// ---------- search ----------
+const search = document.getElementById("search");
+function searchHits(){ const q = search.value.trim().toLowerCase(), hits = [];
+  svg.classList.toggle("searching", !!q);
+  for (const n of NODES){ const hay = [n.title, n.sub, ...(n.lines||[]), JSON.stringify(n.d||{})].join(" ").toLowerCase(); const m = !!q && hay.includes(q);
+    n.g.classList.toggle("match", m); if (m) hits.push(n.id); }
+  return hits; }
+let searchT = 0;
+search.addEventListener("input", () => { const hits = searchHits(); clearTimeout(searchT);
+  if (hits.length && hits.length <= 12) searchT = setTimeout(() => focusNodes(hits, 1.1), 180); });   // let typing settle before moving
+search.addEventListener("keydown", ev => { if (ev.key === "Enter"){ const hits = searchHits(); if (hits.length) select(hits[0], true); }
+  if (ev.key === "Escape"){ search.value = ""; searchHits(); search.blur(); } });
+// ---------- deep links ----------
+function setHash(){ const h = activeFlow ? "#flow=" + activeFlow : selected ? "#node=" + selected : ""; try { history.replaceState(null, "", h || location.pathname); } catch(e){} }
+function readHash(){ const m = location.hash.match(/^#(flow|node)=([a-z0-9_]+)/); if (!m) return false;
+  if (m[1] === "flow" && flowById[m[2]]) { openFlow(m[2], false); return true; } if (m[1] === "node" && byId[m[2]]) { select(m[2], true); return true; } return false; }
+// ---------- start ----------
+fitBox(BOUNDS, 30); renderPane(); readHash();
+window.__map = {view: () => view, NODES, EDGES, setFlow, select, fitBox, BOUNDS, openFlow, openTour, exitPlayer, go, play, pause,
+  player: () => P && {mode: P.mode, i: P.i, playing: P.playing, stepDone: P.stepDone}, linkFor,
+  zoomTo: (k, x, y) => { stopCam(); const r = srect(); view = {k, x: r.width/2 - x*k, y: r.height/2 - y*k}; apply(); }};
+})();
+
+</script>
+</body>
+</html>

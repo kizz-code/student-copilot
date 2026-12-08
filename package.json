@@ -1,0 +1,24 @@
+{
+  "name": "student-copilot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Student Co-Pilot - AI-powered learning platform: personalized roadmaps, hybrid project recommendation and quiz generation from notes.",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "db:start": "npm run db:start -w @copilot/api",
+    "db:migrate": "npm run db:migrate -w @copilot/api",
+    "db:deploy": "npm run db:deploy -w @copilot/api",
+    "db:seed": "npm run db:seed -w @copilot/api",
+    "dev:api": "npm run dev -w @copilot/api",
+    "dev:web": "npm run dev -w @copilot/web",
+    "build": "npm run build -w @copilot/api && npm run build -w @copilot/web",
+    "test": "npm run test -w @copilot/api && npm run test -w @copilot/shared",
+    "typecheck": "npm run typecheck -w @copilot/shared && npm run typecheck -w @copilot/api && npm run typecheck -w @copilot/web"
+  },
+  "engines": {
+    "node": ">=20.10"
+  }
+}

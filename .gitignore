@@ -1,0 +1,15 @@
+node_modules/
+.next/
+dist/
+coverage/
+.env
+.env.local
+*.log
+.pgdata/
+.pgdata-test/
+.model-cache/
+apps/web/next-env.d.ts
+*.tsbuildinfo
+dist-vercel/
+.vercel/
+.claude/

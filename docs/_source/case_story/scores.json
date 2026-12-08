@@ -1,0 +1,597 @@
+{
+ "detectedAreas": [
+  {
+   "id": "web",
+   "label": "Web development"
+  }
+ ],
+ "webTemplate": [
+  [
+   "How the web works",
+   [
+    "HTTP requests and responses",
+    "URLs, DNS and hosting",
+    "Browsers and developer tools"
+   ]
+  ],
+  [
+   "HTML",
+   [
+    "Document structure",
+    "Semantic elements",
+    "Links, images and media",
+    "Forms and validation",
+    "Accessibility basics"
+   ]
+  ],
+  [
+   "CSS",
+   [
+    "Selectors and specificity",
+    "Box model",
+    "Flexbox",
+    "Grid",
+    "Responsive design and media queries",
+    "CSS variables"
+   ]
+  ],
+  [
+   "JavaScript fundamentals",
+   [
+    "Variables and data types",
+    "Functions and scope",
+    "Arrays and objects",
+    "Loops and conditionals",
+    "ES modules"
+   ]
+  ],
+  [
+   "JavaScript in the browser",
+   [
+    "DOM selection and manipulation",
+    "Events",
+    "Fetch API and JSON",
+    "async/await and promises",
+    "Local storage"
+   ]
+  ],
+  [
+   "Git and GitHub",
+   [
+    "Commits and history",
+    "Branches and merging",
+    "Pull requests"
+   ]
+  ],
+  [
+   "React",
+   [
+    "Components and JSX",
+    "Props and state",
+    "Hooks (useState, useEffect)",
+    "Lists and forms",
+    "Routing"
+   ]
+  ],
+  [
+   "Backend with Node.js and Express",
+   [
+    "npm and modules",
+    "REST API design",
+    "Routing and middleware",
+    "Authentication basics",
+    "Connecting a SQL database"
+   ]
+  ],
+  [
+   "Deployment",
+   [
+    "Production builds",
+    "Environment variables",
+    "Hosting a full-stack app"
+   ]
+  ]
+ ],
+ "curatedTotal": 69,
+ "topics": [
+  {
+   "title": "HTTP and HTML",
+   "subtopics": [
+    "HTTP requests",
+    "URLs",
+    "HTML structure"
+   ],
+   "scored": [
+    {
+     "title": "MDN: HTTP",
+     "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP",
+     "type": "DOCUMENTATION",
+     "score": 5,
+     "hits": [
+      "http (in title, +3)",
+      "http requests (in subtopics, +1)"
+     ]
+    },
+    {
+     "title": "MDN: Learn web development",
+     "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+     "type": "COURSE",
+     "score": 4,
+     "hits": [
+      "http (in title, +3)"
+     ]
+    },
+    {
+     "title": "MDN: HTML reference and guides",
+     "url": "https://developer.mozilla.org/en-US/docs/Web/HTML",
+     "type": "DOCUMENTATION",
+     "score": 4,
+     "hits": [
+      "html (in title, +3)"
+     ]
+    },
+    {
+     "title": "W3Schools HTML tutorial",
+     "url": "https://www.w3schools.com/html/",
+     "type": "COURSE",
+     "score": 4,
+     "hits": [
+      "html (in title, +3)"
+     ]
+    },
+    {
+     "title": "Frontend Mentor challenges",
+     "url": "https://www.frontendmentor.io/challenges",
+     "type": "PRACTICE",
+     "score": 4,
+     "hits": [
+      "html (in title, +3)"
+     ]
+    },
+    {
+     "title": "freeCodeCamp curriculum",
+     "url": "https://www.freecodecamp.org/learn",
+     "type": "COURSE",
+     "score": 4,
+     "hits": [
+      "html (in title, +3)"
+     ]
+    }
+   ],
+   "picked": [
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP",
+    "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+    "https://developer.mozilla.org/en-US/docs/Web/HTML",
+    "https://www.w3schools.com/html/",
+    "https://www.frontendmentor.io/challenges"
+   ],
+   "matchesStored": true
+  },
+  {
+   "title": "CSS Fundamentals",
+   "subtopics": [
+    "Selectors",
+    "Box model",
+    "Flexbox",
+    "Grid"
+   ],
+   "scored": [
+    {
+     "title": "web.dev: Learn CSS",
+     "url": "https://web.dev/learn/css",
+     "type": "COURSE",
+     "score": 7,
+     "hits": [
+      "css (in title, +3)",
+      "box model (in subtopics, +1)",
+      "flexbox (in subtopics, +1)",
+      "grid (in subtopics, +1)"
+     ]
+    },
+    {
+     "title": "MDN: CSS",
+     "url": "https://developer.mozilla.org/en-US/docs/Web/CSS",
+     "type": "DOCUMENTATION",
+     "score": 6,
+     "hits": [
+      "css (in title, +3)",
+      "selectors (in subtopics, +1)",
+      "box model (in subtopics, +1)"
+     ]
+    },
+    {
+     "title": "W3Schools CSS tutorial",
+     "url": "https://www.w3schools.com/css/",
+     "type": "COURSE",
+     "score": 6,
+     "hits": [
+      "css (in title, +3)",
+      "selectors (in subtopics, +1)",
+      "box model (in subtopics, +1)"
+     ]
+    },
+    {
+     "title": "Frontend Mentor challenges",
+     "url": "https://www.frontendmentor.io/challenges",
+     "type": "PRACTICE",
+     "score": 4,
+     "hits": [
+      "css (in title, +3)"
+     ]
+    },
+    {
+     "title": "freeCodeCamp curriculum",
+     "url": "https://www.freecodecamp.org/learn",
+     "type": "COURSE",
+     "score": 4,
+     "hits": [
+      "css (in title, +3)"
+     ]
+    },
+    {
+     "title": "MDN: Flexbox",
+     "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Flexbox",
+     "type": "DOCUMENTATION",
+     "score": 2,
+     "hits": [
+      "flexbox (in subtopics, +1)"
+     ]
+    },
+    {
+     "title": "MDN: CSS grid layout",
+     "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Grids",
+     "type": "DOCUMENTATION",
+     "score": 2,
+     "hits": [
+      "grid (in subtopics, +1)"
+     ]
+    }
+   ],
+   "picked": [
+    "https://web.dev/learn/css",
+    "https://developer.mozilla.org/en-US/docs/Web/CSS",
+    "https://www.w3schools.com/css/",
+    "https://www.frontendmentor.io/challenges",
+    "https://www.freecodecamp.org/learn"
+   ],
+   "matchesStored": true
+  },
+  {
+   "title": "JavaScript Basics",
+   "subtopics": [
+    "Variables",
+    "Data types",
+    "Functions",
+    "Arrays",
+    "Objects"
+   ],
+   "scored": [
+    {
+     "title": "MDN: JavaScript guide",
+     "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
+     "type": "DOCUMENTATION",
+     "score": 7,
+     "hits": [
+      "javascript (in title, +3)",
+      "functions (in subtopics, +1)",
+      "arrays (in subtopics, +1)",
+      "objects (in subtopics, +1)"
+     ]
+    },
+    {
+     "title": "The Modern JavaScript Tutorial (javascript.info)",
+     "url": "https://javascript.info/",
+     "type": "COURSE",
+     "score": 4,
+     "hits": [
+      "javascript (in title, +3)"
+     ]
+    },
+    {
+     "title": "W3Schools JavaScript tutorial",
+     "url": "https://www.w3schools.com/js/",
+     "type": "COURSE",
+     "score": 4,
+     "hits": [
+      "javascript (in title, +3)"
+     ]
+    },
+    {
+     "title": "The Odin Project",
+     "url": "https://www.theodinproject.com/paths",
+     "type": "COURSE",
+     "score": 4,
+     "hits": [
+      "javascript (in title, +3)"
+     ]
+    },
+    {
+     "title": "freeCodeCamp curriculum",
+     "url": "https://www.freecodecamp.org/learn",
+     "type": "COURSE",
+     "score": 4,
+     "hits": [
+      "javascript (in title, +3)"
+     ]
+    }
+   ],
+   "picked": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
+    "https://javascript.info/",
+    "https://www.w3schools.com/js/",
+    "https://www.theodinproject.com/paths",
+    "https://www.freecodecamp.org/learn"
+   ],
+   "matchesStored": true
+  },
+  {
+   "title": "JavaScript in the Browser",
+   "subtopics": [
+    "DOM manipulation",
+    "Events",
+    "Fetch API"
+   ],
+   "scored": [
+    {
+     "title": "The Modern JavaScript Tutorial (javascript.info)",
+     "url": "https://javascript.info/",
+     "type": "COURSE",
+     "score": 6,
+     "hits": [
+      "javascript (in title, +3)",
+      "dom (in subtopics, +1)",
+      "events (in subtopics, +1)"
+     ]
+    },
+    {
+     "title": "W3Schools JavaScript tutorial",
+     "url": "https://www.w3schools.com/js/",
+     "type": "COURSE",
+     "score": 5,
+     "hits": [
+      "javascript (in title, +3)",
+      "dom (in subtopics, +1)"
+     ]
+    },
+    {
+     "title": "MDN: Learn web development",
+     "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+     "type": "COURSE",
+     "score": 4,
+     "hits": [
+      "browser (in title, +3)"
+     ]
+    },
+    {
+     "title": "MDN: JavaScript guide",
+     "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
+     "type": "DOCUMENTATION",
+     "score": 4,
+     "hits": [
+      "javascript (in title, +3)"
+     ]
+    },
+    {
+     "title": "MDN: DOM introduction",
+     "url": "https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model",
+     "type": "DOCUMENTATION",
+     "score": 4,
+     "hits": [
+      "dom (in subtopics, +1)",
+      "events (in subtopics, +1)",
+      "manipulation (in subtopics, +1)"
+     ]
+    },
+    {
+     "title": "The Odin Project",
+     "url": "https://www.theodinproject.com/paths",
+     "type": "COURSE",
+     "score": 4,
+     "hits": [
+      "javascript (in title, +3)"
+     ]
+    },
+    {
+     "title": "freeCodeCamp curriculum",
+     "url": "https://www.freecodecamp.org/learn",
+     "type": "COURSE",
+     "score": 4,
+     "hits": [
+      "javascript (in title, +3)"
+     ]
+    },
+    {
+     "title": "MDN: Using the Fetch API",
+     "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch",
+     "type": "DOCUMENTATION",
+     "score": 2,
+     "hits": [
+      "fetch api (in subtopics, +1)"
+     ]
+    }
+   ],
+   "picked": [
+    "https://javascript.info/",
+    "https://www.w3schools.com/js/",
+    "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
+    "https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model"
+   ],
+   "matchesStored": true
+  },
+  {
+   "title": "Fetch API and Asynchronous Programming",
+   "subtopics": [
+    "Fetch API",
+    "Asynchronous programming",
+    "Promises"
+   ],
+   "scored": [
+    {
+     "title": "MDN: Using the Fetch API",
+     "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch",
+     "type": "DOCUMENTATION",
+     "score": 4,
+     "hits": [
+      "fetch api (in title, +3)"
+     ]
+    },
+    {
+     "title": "MDN: JavaScript guide",
+     "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
+     "type": "DOCUMENTATION",
+     "score": 2,
+     "hits": [
+      "promises (in subtopics, +1)"
+     ]
+    },
+    {
+     "title": "The Modern JavaScript Tutorial (javascript.info)",
+     "url": "https://javascript.info/",
+     "type": "COURSE",
+     "score": 2,
+     "hits": [
+      "promises (in subtopics, +1)"
+     ]
+    }
+   ],
+   "picked": [
+    "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
+    "https://javascript.info/"
+   ],
+   "matchesStored": true
+  },
+  {
+   "title": "Git and GitHub Basics",
+   "subtopics": [
+    "Git commands",
+    "GitHub workflow",
+    "Branching and merging"
+   ],
+   "scored": [
+    {
+     "title": "W3Schools Git tutorial",
+     "url": "https://www.w3schools.com/git/",
+     "type": "COURSE",
+     "score": 7,
+     "hits": [
+      "git (in title, +3)",
+      "github (in title, +3)"
+     ]
+    },
+    {
+     "title": "Pro Git book",
+     "url": "https://git-scm.com/book/en/v2",
+     "type": "BOOK",
+     "score": 5,
+     "hits": [
+      "git (in title, +3)",
+      "merging (in subtopics, +1)"
+     ]
+    }
+   ],
+   "picked": [
+    "https://www.w3schools.com/git/",
+    "https://git-scm.com/book/en/v2"
+   ],
+   "matchesStored": true
+  },
+  {
+   "title": "Node.js and Express Backend",
+   "subtopics": [
+    "Node.js modules",
+    "REST API design",
+    "Routing and middleware"
+   ],
+   "scored": [
+    {
+     "title": "Node.js: Learn",
+     "url": "https://nodejs.org/learn/getting-started/introduction-to-nodejs",
+     "type": "DOCUMENTATION",
+     "score": 10,
+     "hits": [
+      "node (in title, +3)",
+      "node.js (in title, +3)",
+      "backend (in title, +3)"
+     ]
+    },
+    {
+     "title": "Express: Routing guide",
+     "url": "https://expressjs.com/en/guide/routing/",
+     "type": "DOCUMENTATION",
+     "score": 7,
+     "hits": [
+      "express (in title, +3)",
+      "routing (in subtopics, +1)",
+      "middleware (in subtopics, +1)",
+      "rest api (in subtopics, +1)"
+     ]
+    },
+    {
+     "title": "W3Schools Node.js tutorial",
+     "url": "https://www.w3schools.com/nodejs/",
+     "type": "COURSE",
+     "score": 5,
+     "hits": [
+      "node (in title, +3)",
+      "modules (in subtopics, +1)"
+     ]
+    },
+    {
+     "title": "The Odin Project",
+     "url": "https://www.theodinproject.com/paths",
+     "type": "COURSE",
+     "score": 4,
+     "hits": [
+      "node (in title, +3)"
+     ]
+    },
+    {
+     "title": "roadmap.sh: Backend roadmap",
+     "url": "https://roadmap.sh/backend",
+     "type": "ARTICLE",
+     "score": 4,
+     "hits": [
+      "backend (in title, +3)"
+     ]
+    },
+    {
+     "title": "MDN: JavaScript guide",
+     "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
+     "type": "DOCUMENTATION",
+     "score": 2,
+     "hits": [
+      "modules (in subtopics, +1)"
+     ]
+    },
+    {
+     "title": "MDN: HTTP",
+     "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP",
+     "type": "DOCUMENTATION",
+     "score": 2,
+     "hits": [
+      "rest (in subtopics, +1)"
+     ]
+    },
+    {
+     "title": "Next.js: Learn",
+     "url": "https://nextjs.org/learn",
+     "type": "COURSE",
+     "score": 2,
+     "hits": [
+      "routing (in subtopics, +1)"
+     ]
+    }
+   ],
+   "picked": [
+    "https://nodejs.org/learn/getting-started/introduction-to-nodejs",
+    "https://expressjs.com/en/guide/routing/",
+    "https://www.w3schools.com/nodejs/",
+    "https://www.theodinproject.com/paths",
+    "https://roadmap.sh/backend"
+   ],
+   "matchesStored": true
+  }
+ ]
+}

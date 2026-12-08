@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Co-Pilot · Case Story</title>
+<style>
+:root {
+  --canvas: #f3f3ef; --paper: #ffffff; --ink: #151515; --muted: #55554f; --rule: #d9d9d1;
+  --band-a: rgba(21, 21, 21, .045); --band-b: rgba(21, 21, 21, 0);
+  --plan: #d6262e; --plan-text: #b01d24; --plan-soft: #fde9e9;
+  --ai: #7446d8; --ai-text: #5f35bd; --ai-soft: #efe9fd;
+  --ok: #0e8a4b; --ok-text: #0b6f3c; --ok-soft: #e2f3e9;
+  --signal: #ffc20e; --sign: #151515; --sign-2: #262624; --sign-text: #f3f3ef; --sign-muted: #b9b9b1;
+  --card-shadow: rgba(0, 0, 0, .14);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --canvas: #121211; --paper: #1d1d1b; --ink: #f1f1ec; --muted: #a9a9a1; --rule: #3a3a35;
+    --band-a: rgba(255, 255, 255, .04); --band-b: rgba(255, 255, 255, 0);
+    --plan: #ef4b52; --plan-text: #ff8a8f; --plan-soft: #3a1618;
+    --ai: #9b7bf0; --ai-text: #c3adff; --ai-soft: #271c42;
+    --ok: #2fbf72; --ok-text: #6fdba0; --ok-soft: #10301f;
+    --sign: #050505; --sign-2: #1b1b1a; --card-shadow: rgba(0, 0, 0, .5);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --canvas: #121211; --paper: #1d1d1b; --ink: #f1f1ec; --muted: #a9a9a1; --rule: #3a3a35;
+  --band-a: rgba(255, 255, 255, .04); --band-b: rgba(255, 255, 255, 0);
+  --plan: #ef4b52; --plan-text: #ff8a8f; --plan-soft: #3a1618;
+  --ai: #9b7bf0; --ai-text: #c3adff; --ai-soft: #271c42;
+  --ok: #2fbf72; --ok-text: #6fdba0; --ok-soft: #10301f;
+  --sign: #050505; --sign-2: #1b1b1a; --card-shadow: rgba(0, 0, 0, .5);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body {
+  background: var(--canvas); color: var(--ink);
+  font: 15px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--signal); outline-offset: 2px; }
+
+/* ------------------------------------------------------------------ bars */
+.bar { position: fixed; left: 0; right: 0; z-index: 5; background: var(--sign); color: var(--sign-text); }
+header.bar { top: 0; height: 60px; display: flex; align-items: center; gap: 18px; padding: 0 18px; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 0 1 auto; }
+.brand-mark { display: flex; gap: 3px; }
+.brand-mark i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+.brand b { font-size: 16px; letter-spacing: -.01em; white-space: nowrap; }
+.brand span.sub { color: var(--sign-muted); font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+nav.stories { display: flex; gap: 6px; margin-left: auto; }
+.story-btn {
+  display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px 0 6px; border-radius: 19px;
+  border: 1px solid #3a3a37; background: var(--sign-2); cursor: pointer; white-space: nowrap; font-size: 14px; font-weight: 600;
+  transition: background .18s, border-color .18s, transform .12s;
+}
+.story-btn:hover { border-color: #6a6a64; }
+.story-btn:active { transform: scale(.97); }
+.story-btn .num {
+  width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 13px;
+  background: var(--sign-text); color: var(--sign);
+}
+.story-btn[aria-pressed="true"] { background: var(--signal); border-color: var(--signal); color: #151515; }
+.story-btn[aria-pressed="true"] .num { background: #151515; color: var(--signal); }
+.tools { display: flex; align-items: center; gap: 8px; }
+.chip-story {
+  font-size: 12.5px; font-weight: 600; color: #151515; background: var(--signal); border-radius: 6px; padding: 4px 9px; white-space: nowrap;
+}
+.tool-btn {
+  height: 38px; min-width: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid #3a3a37; background: var(--sign-2);
+  display: inline-flex; align-items: center; gap: 7px; cursor: pointer; font-size: 13.5px; font-weight: 600;
+}
+.tool-btn:hover { border-color: #6a6a64; }
+.tool-btn svg, .ctl svg { width: 18px; height: 18px; }
+
+footer.bar {
+  bottom: 0; min-height: 96px; display: flex; align-items: center; gap: 22px; padding: 14px 18px;
+  border-top: 4px solid var(--plan);
+}
+.controls { display: flex; align-items: center; gap: 6px; flex: none; }
+.ctl {
+  width: 42px; height: 42px; border-radius: 50%; border: 1px solid #3a3a37; background: var(--sign-2);
+  display: grid; place-items: center; cursor: pointer; transition: background .15s, transform .12s, opacity .15s;
+}
+.ctl:hover:not(:disabled) { border-color: #77776f; }
+.ctl:active:not(:disabled) { transform: scale(.94); }
+.ctl:disabled { opacity: .35; cursor: default; }
+.ctl.play { width: 54px; height: 54px; background: var(--signal); border-color: var(--signal); color: #151515; }
+.ctl.play svg { width: 22px; height: 22px; }
+.counter {
+  font-variant-numeric: tabular-nums; font-weight: 700; font-size: 15px; min-width: 64px; text-align: center; color: var(--sign-muted);
+}
+.counter b { color: var(--sign-text); }
+.caption { flex: 1; min-width: 0; }
+.caption h2 { margin: 0 0 2px; font-size: 18px; line-height: 1.3; letter-spacing: -.01em; }
+.caption p { margin: 0; font-size: 15px; color: #deded6; max-width: 980px; }
+.caption small { display: block; margin-top: 5px; color: var(--sign-muted); font-size: 12.5px; }
+.progress { position: absolute; left: 0; top: -4px; height: 4px; background: var(--signal); width: 0; transition: width .4s ease; }
+
+/* ------------------------------------------------------------------ map */
+#stage { position: fixed; inset: 0; cursor: grab; touch-action: none; }
+#stage.dragging { cursor: grabbing; }
+svg#map { width: 100%; height: 100%; display: block; }
+.zone-band { fill: var(--band-a); }
+.zone-band.alt { fill: var(--band-b); }
+.zone-rule { stroke: var(--rule); stroke-width: 1.5; stroke-dasharray: 6 8; }
+.zone-num { fill: var(--ink); }
+.zone-num-text { fill: var(--paper); font-size: 13px; font-weight: 700; }
+.zone-title { fill: var(--muted); font-size: 15px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.edge { fill: none; stroke-width: 10; stroke-linecap: round; transition: opacity .35s; }
+.edge.plan { stroke: var(--plan); }
+.edge.ai { stroke: var(--ai); stroke-dasharray: 16 12; stroke-linecap: butt; }
+.edge-label rect { fill: var(--paper); stroke: var(--rule); stroke-width: 1; }
+.edge-label text { fill: var(--muted); font-size: 13px; font-weight: 600; }
+.edge-label { transition: opacity .35s; }
+.stem { stroke: var(--ink); stroke-width: 3; transition: opacity .35s; }
+.station { fill: var(--paper); stroke: var(--ink); stroke-width: 4.5; transition: opacity .35s; }
+.halo { fill: var(--signal); opacity: 0; transition: opacity .35s; }
+.node { transition: opacity .35s; }
+.card-bg { fill: var(--paper); stroke: var(--rule); stroke-width: 1.5; transition: stroke .3s, stroke-width .3s; }
+.card-shadow { fill: var(--card-shadow); filter: blur(10px); opacity: 0; transition: opacity .35s; }
+.card { height: 100%; padding: 14px 16px 12px; display: flex; flex-direction: column; color: var(--ink); overflow: hidden; }
+.card .hd { display: flex; align-items: center; gap: 10px; }
+.card .ic { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; flex: none; background: var(--plan-soft); color: var(--plan-text); }
+.card .ic svg { width: 21px; height: 21px; }
+.card.ai .ic { background: var(--ai-soft); color: var(--ai-text); }
+.card .ttl { font-size: 18.5px; font-weight: 700; line-height: 1.15; letter-spacing: -.01em; }
+.card .subt { margin-top: 8px; font-size: 14px; line-height: 1.35; color: var(--muted); }
+.card .val {
+  margin-top: auto; align-self: flex-start; max-width: 100%; font-size: 13.5px; font-weight: 700; line-height: 1.3;
+  padding: 4px 9px; border-radius: 7px; background: var(--plan-soft); color: var(--plan-text);
+  font-variant-numeric: tabular-nums; transition: background .3s, color .3s;
+}
+.card.ai .val { background: var(--ai-soft); color: var(--ai-text); }
+.tone-ok .card .val { background: var(--ok-soft); color: var(--ok-text); }
+.card .val:empty { visibility: hidden; }
+.node.arrive .card .val { animation: pop .5s cubic-bezier(.2, .9, .3, 1.3); }
+@keyframes pop { 0% { transform: scale(.85); } 100% { transform: scale(1); } }
+
+.focus .node, .focus .edge, .focus .edge-label, .focus .stem, .focus .station { opacity: .28; }
+.focus .node.on, .focus .edge.on, .focus .edge-label.on, .focus .stem.on, .focus .station.on { opacity: 1; }
+.node.on .card-bg { stroke: var(--ink); stroke-width: 2.5; }
+.node.on .card-shadow { opacity: .5; }
+.station.here + .halo, .halo.here { opacity: .55; }
+
+.shot { opacity: 0; transition: opacity .45s; pointer-events: none; }
+.shot.show { opacity: 1; }
+.shot rect { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
+.shot text { fill: var(--muted); font-size: 13px; font-weight: 600; }
+
+.packet circle { fill: var(--signal); stroke: #151515; stroke-width: 3.5; }
+#overlay { position: fixed; inset: 0; pointer-events: none; z-index: 4; }
+.pk-label {
+  position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 15px; font-weight: 700; line-height: 1;
+  padding: 7px 10px; border-radius: 8px; background: var(--paper); color: var(--ink);
+  border: 2px solid var(--ink); box-shadow: 0 6px 18px var(--card-shadow);
+  -webkit-text-stroke: 0; paint-order: stroke fill;
+}
+.pk-label.ai { border-color: var(--ai); }
+
+@media (max-width: 1500px) {
+  .brand span.sub { display: none; }
+}
+@media (max-width: 1180px) {
+  .chip-story { display: none; }
+  .story-btn { padding-right: 10px; font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<header class="bar" id="top">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"><i style="background:#d6262e"></i><i style="background:#1d5fc4"></i><i style="background:#0e8a4b"></i></span>
+    <b>Student Co-Pilot</b><span class="sub">one real roadmap, told as a story</span>
+  </div>
+  <nav class="stories" id="stories" aria-label="Stories"></nav>
+  <div class="tools">
+    <span class="chip-story" title="The student is our framing; every value comes from a real run">Our story; the data is real</span>
+    <button class="tool-btn" id="fitBtn" title="Fit everything (0)"></button>
+    <button class="tool-btn" id="themeBtn"></button>
+  </div>
+</header>
+
+<main id="stage" aria-label="Story map">
+  <svg id="map" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="mapTitle">
+    <title id="mapTitle">From a student's goal to a saved study roadmap, left to right</title>
+    <g id="cam"></g>
+  </svg>
+</main>
+<div id="overlay"></div>
+
+<footer class="bar" id="player">
+  <div class="progress" id="progress"></div>
+  <div class="controls">
+    <button class="ctl" id="restartBtn" title="Restart (R)" aria-label="Restart"></button>
+    <button class="ctl" id="prevBtn" title="Previous (←)" aria-label="Previous step"></button>
+    <button class="ctl play" id="playBtn" title="Play or pause (Space)" aria-label="Play"></button>
+    <button class="ctl" id="nextBtn" title="Next (→)" aria-label="Next step"></button>
+    <button class="ctl" id="exitBtn" title="Exit (Esc)" aria-label="Exit story"></button>
+    <span class="counter" id="counter" aria-live="off"></span>
+  </div>
+  <div class="caption" aria-live="polite">
+    <h2 id="capTitle"></h2>
+    <p id="capText"></p>
+    <small id="capSrc"></small>
+  </div>
+</footer>
+
+<script>
+'use strict';
+const DATA = /*__DATA__*/null;
+const SHOT = '__SHOT__';
+const NS = 'http://www.w3.org/2000/svg';
+const $ = (id) => document.getElementById(id);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const byId = Object.fromEntries(DATA.nodes.map((n) => [n.id, n]));
+const edgeById = Object.fromEntries(DATA.edges.map((e) => [e.id, e]));
+const MIN_STEP_SCALE = 0.9;
+const MAX_STEP_SCALE = 1.45;
+
+function el(tag, attrs = {}, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const html = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+// ------------------------------------------------------------------ render the map
+const cam = $('cam');
+const parts = { nodes: {}, edges: {}, labels: {}, stems: {}, stations: {}, halos: {}, vals: {} };
+(function render() {
+  const zl = el('g', { class: 'zones' }, cam);
+  DATA.zones.forEach((z, i) => {
+    el('rect', { class: 'zone-band' + (i % 2 ? ' alt' : ''), x: z.x, y: z.y, width: z.w, height: z.h, rx: 0 }, zl);
+    if (i) el('line', { class: 'zone-rule', x1: z.x, y1: z.y + 12, x2: z.x, y2: z.y + z.h - 12 }, zl);
+    const hx = z.x + 26, hy = z.y + 40;
+    el('circle', { class: 'zone-num', cx: hx + 13, cy: hy - 5, r: 14 }, zl);
+    const nt = el('text', { class: 'zone-num-text', x: hx + 13, y: hy, 'text-anchor': 'middle' }, zl);
+    nt.textContent = i + 1;
+    const t = el('text', { class: 'zone-title', x: hx + 36, y: hy, 'data-zone-title': z.id }, zl);
+    t.textContent = z.title;
+  });
+  const gl = el('g', { class: 'lines' }, cam);
+  for (const e of DATA.edges) {
+    const d = e.points.map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join(' ');
+    parts.edges[e.id] = el('path', { class: 'edge ' + e.line, d, 'data-edge': e.id }, gl);
+  }
+  const gs = el('g', { class: 'stems' }, cam);
+  for (const n of DATA.nodes) {
+    const y1 = n.above ? n.y + n.h : n.sy + 14;
+    const y2 = n.above ? n.sy - 14 : n.y;
+    parts.stems[n.id] = el('line', { class: 'stem', x1: n.sx, y1, x2: n.sx, y2, 'data-stem': n.id }, gs);
+  }
+  const glab = el('g', { class: 'labels' }, cam);
+  for (const e of DATA.edges) {
+    const a = e.points[0], b = e.points[e.points.length - 1];
+    const g = el('g', { class: 'edge-label', 'data-label': e.id }, glab);
+    const r = el('rect', { rx: 7 }, g);
+    const t = el('text', { x: (a[0] + b[0]) / 2, y: 0, 'text-anchor': 'middle' }, g);
+    t.textContent = e.label;
+    parts.labels[e.id] = { g, r, t, above: e.labelAbove, y: a[1] };
+  }
+  const gst = el('g', { class: 'stations' }, cam);
+  for (const n of DATA.nodes) {
+    parts.halos[n.id] = el('circle', { class: 'halo', cx: n.sx, cy: n.sy, r: 26 }, gst);
+    parts.stations[n.id] = el('circle', { class: 'station', cx: n.sx, cy: n.sy, r: 13, 'data-station': n.id }, gst);
+  }
+  const gsh = el('g', { class: 'shot', id: 'shot' }, cam);
+  const S = DATA.shot;
+  el('rect', { x: S.x - 6, y: S.y - 6, width: S.w + 12, height: S.h + 12, rx: 10 }, gsh);
+  el('image', { href: SHOT, x: S.x, y: S.y, width: S.w, height: S.h, preserveAspectRatio: 'xMidYMid slice' }, gsh);
+  const sc = el('text', { x: S.x, y: S.y + S.h + 26 }, gsh);
+  sc.textContent = S.caption;
+  const gn = el('g', { class: 'nodes' }, cam);
+  for (const n of DATA.nodes) {
+    const g = el('g', { class: 'node', 'data-node': n.id }, gn);
+    el('rect', { class: 'card-shadow', x: n.x + 6, y: n.y + 10, width: n.w - 12, height: n.h - 4, rx: 14 }, g);
+    el('rect', { class: 'card-bg', x: n.x, y: n.y, width: n.w, height: n.h, rx: 14 }, g);
+    const fo = el('foreignObject', { x: n.x, y: n.y, width: n.w, height: n.h }, g);
+    const div = document.createElement('div');
+    div.className = 'card ' + n.line;
+    div.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
+    div.innerHTML = `<div class="hd"><span class="ic">${DATA.icons[n.icon]}</span><span class="ttl">${html(n.title)}</span></div>`
+      + `<div class="subt">${html(n.subtitle)}</div><div class="val"></div>`;
+    fo.appendChild(div);
+    parts.nodes[n.id] = g;
+    parts.vals[n.id] = div.querySelector('.val');
+  }
+  const gp = el('g', { class: 'packets' }, cam);
+  parts.packetLayer = gp;
+})();
+
+function layoutLabels() {
+  for (const L of Object.values(parts.labels)) {
+    const bb = L.t.getBBox();
+    const h = 26, w = bb.width + 20;
+    const cy = L.above ? L.y - 34 : L.y + 34;
+    L.t.setAttribute('y', cy + 4.5);
+    L.r.setAttribute('x', +L.t.getAttribute('x') - w / 2);
+    L.r.setAttribute('y', cy - h / 2);
+    L.r.setAttribute('width', w);
+    L.r.setAttribute('height', h);
+  }
+}
+
+// ------------------------------------------------------------------ animation loop (one rAF, pauses when hidden)
+let G = 0;                 // generation: bumping it cancels every running animation
+let speed = 1;
+const tasks = new Set();
+let rafId = 0, hiddenAt = 0;
+function frame(now) {
+  rafId = 0;
+  for (const t of [...tasks]) {
+    if (t.gen !== null && t.gen !== G) { tasks.delete(t); t.resolve(false); continue; }
+    if (t.start === null) t.start = now;
+    const p = t.dur <= 0 ? 1 : Math.min(1, (now - t.start) / t.dur);
+    t.update(p);
+    if (p >= 1) { tasks.delete(t); t.resolve(true); }
+  }
+  if (tasks.size && !document.hidden) rafId = requestAnimationFrame(frame);
+}
+function animate(dur, update, gen = G) {
+  return new Promise((resolve) => {
+    tasks.add({ dur: dur / speed, update, resolve, gen, start: null });
+    if (!rafId && !document.hidden) rafId = requestAnimationFrame(frame);
+  });
+}
+const wait = (ms, gen = G) => animate(ms, () => {}, gen);
+document.addEventListener('visibilitychange', () => {
+  const now = performance.now();
+  if (document.hidden) { hiddenAt = now; if (rafId) cancelAnimationFrame(rafId); rafId = 0; }
+  else {
+    for (const t of tasks) if (t.start !== null) t.start += now - hiddenAt;
+    if (tasks.size && !rafId) rafId = requestAnimationFrame(frame);
+  }
+});
+
+// cubic-bezier(0.77, 0, 0.175, 1)
+function bezier(x1, y1, x2, y2) {
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+  const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  const sx = (t) => ((ax * t + bx) * t + cx) * t;
+  const sy = (t) => ((ay * t + by) * t + cy) * t;
+  const dx = (t) => (3 * ax * t + 2 * bx) * t + cx;
+  return (x) => {
+    let t = x;
+    for (let i = 0; i < 8; i++) { const e = sx(t) - x, d = dx(t); if (Math.abs(e) < 1e-5 || !d) break; t -= e / d; }
+    let lo = 0, hi = 1;
+    if (Math.abs(sx(t) - x) > 1e-4) { t = x; for (let i = 0; i < 30; i++) { if (sx(t) < x) lo = t; else hi = t; t = (lo + hi) / 2; } }
+    return sy(Math.max(0, Math.min(1, t)));
+  };
+}
+const easeCam = bezier(0.77, 0, 0.175, 1);
+const easePacket = bezier(0.45, 0, 0.25, 1);
+
+// ------------------------------------------------------------------ camera
+const view = { cx: 0, cy: 0, s: 1 };     // world point shown at the centre of the safe area, and scale
+function safeArea() {
+  const top = $('top').getBoundingClientRect().bottom + 14;
+  const bottom = $('player').getBoundingClientRect().top - 14;
+  return { left: 16, right: innerWidth - 16, top, bottom, w: innerWidth - 32, h: bottom - top };
+}
+function applyView() {
+  const a = safeArea();
+  const tx = (a.left + a.right) / 2 - view.cx * view.s;
+  const ty = (a.top + a.bottom) / 2 - view.cy * view.s;
+  cam.setAttribute('transform', `translate(${tx.toFixed(2)} ${ty.toFixed(2)}) scale(${view.s.toFixed(4)})`);
+  positionLabels();
+}
+function toScreen(x, y) {
+  const a = safeArea();
+  return [(a.left + a.right) / 2 + (x - view.cx) * view.s, (a.top + a.bottom) / 2 + (y - view.cy) * view.s];
+}
+function viewFor(box, minS, maxS) {
+  const a = safeArea();
+  const s = Math.max(minS, Math.min(maxS, a.w / box.w, a.h / box.h));
+  return { cx: box.x + box.w / 2, cy: box.y + box.h / 2, s };
+}
+let camGen = 0;
+function flyTo(target, gen = G) {
+  const my = ++camGen;
+  if (reduced.matches) { Object.assign(view, target); applyView(); return Promise.resolve(true); }
+  const from = { ...view };
+  const a = safeArea();
+  const dist = Math.hypot(target.cx - from.cx, target.cy - from.cy) * Math.min(from.s, target.s);
+  const zoomChange = Math.abs(Math.log(target.s / from.s));
+  if (dist < 1 && zoomChange < 0.01) return Promise.resolve(true);
+  const dur = 750 + Math.min(950, dist * 0.55 + zoomChange * 400);
+  const dip = dist > a.w * 0.55 ? Math.min(0.32, dist / (a.w * 4)) : 0;
+  return animate(dur, (p) => {
+    if (my !== camGen) return;
+    const e = easeCam(p);
+    view.cx = from.cx + (target.cx - from.cx) * e;
+    view.cy = from.cy + (target.cy - from.cy) * e;
+    view.s = Math.exp(Math.log(from.s) + (Math.log(target.s) - Math.log(from.s)) * e) * (1 - dip * Math.sin(Math.PI * e));
+    applyView();
+  }, gen);
+}
+function worldBox() {
+  const xs = DATA.zones.map((z) => z.x), xe = DATA.zones.map((z) => z.x + z.w);
+  return { x: Math.min(...xs), y: DATA.zones[0].y, w: Math.max(...xe) - Math.min(...xs), h: DATA.zones[0].h };
+}
+const fitAllView = () => viewFor(worldBox(), 0.05, 1.2);
+
+// ------------------------------------------------------------------ story state
+const ui = {
+  story: -1, step: -1, playing: false, busy: false,
+  values: {},
+};
+const stories = DATA.stories;
+function stepNodes(st) {
+  const ids = new Set([st.node, ...(st.also || [])]);
+  for (const eid of st.chain || []) { ids.add(edgeById[eid].from); ids.add(edgeById[eid].to); }
+  return [...ids];
+}
+function stepBox(st) {
+  const ids = stepNodes(st);
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const id of ids) {
+    const n = byId[id];
+    x0 = Math.min(x0, n.x); y0 = Math.min(y0, n.y, n.sy - 26); x1 = Math.max(x1, n.x + n.w); y1 = Math.max(y1, n.y + n.h, n.sy + 26);
+  }
+  if (st.shot) { const S = DATA.shot; x0 = Math.min(x0, S.x - 6); x1 = Math.max(x1, S.x + S.w + 6); y1 = Math.max(y1, S.y + S.h + 34); }
+  const pad = 22;
+  return { x: x0 - pad, y: y0 - pad, w: x1 - x0 + 2 * pad, h: y1 - y0 + 2 * pad };
+}
+function finalValue(st, id) {
+  if (st.count && st.count.node === id) return st.count.to.toFixed(st.count.decimals) + st.count.suffix;
+  return st.values[id];
+}
+function valuesBefore(si, k) {
+  const v = {};
+  for (let i = 0; i < k; i++) {
+    const st = stories[si].steps[i];
+    for (const id of Object.keys(st.values)) v[id] = st.values[id];
+    if (st.count) v[st.count.node] = finalValue(st, st.count.node);
+  }
+  return v;
+}
+function setValue(id, text, pop) {
+  const elv = parts.vals[id];
+  if (elv.textContent === (text || '')) return;
+  elv.textContent = text || '';
+  if (pop && !reduced.matches) {
+    const g = parts.nodes[id];
+    g.classList.remove('arrive'); void g.getBBox(); g.classList.add('arrive');
+  }
+}
+function showValues(v) { for (const id of Object.keys(byId)) setValue(id, v[id], false); }
+
+function highlight(st) {
+  const svg = $('map');
+  svg.classList.toggle('focus', !!st);
+  const on = new Set(st ? stepNodes(st) : []);
+  const edgesOn = new Set(st ? st.chain || [] : []);
+  for (const id of Object.keys(byId)) {
+    parts.nodes[id].classList.toggle('on', on.has(id));
+    parts.stems[id].classList.toggle('on', on.has(id));
+    parts.stations[id].classList.toggle('on', on.has(id));
+    parts.halos[id].classList.toggle('here', !!st && st.node === id);
+  }
+  for (const id of Object.keys(edgeById)) {
+    parts.edges[id].classList.toggle('on', edgesOn.has(id));
+    parts.labels[id].g.classList.toggle('on', edgesOn.has(id));
+  }
+  $('shot').classList.toggle('show', !!(st && st.shot));
+}
+
+function setCaption() {
+  const s = stories[ui.story];
+  if (!s) {
+    $('capTitle').textContent = 'Pick a story above';
+    $('capText').textContent = 'Each one plays a real example step by step, left to right across the map. '
+      + 'Space plays or pauses, ← → step, R restarts, Esc exits and 0 fits everything.';
+    $('capSrc').textContent = 'Live run on 24 Oct 2026 with the free local AI (Ollama, qwen2.5:3b) on a laptop.';
+    $('counter').innerHTML = '';
+    $('progress').style.width = '0';
+    return;
+  }
+  const st = s.steps[ui.step];
+  $('capTitle').textContent = st.title;
+  $('capText').textContent = st.text;
+  $('capSrc').textContent = s.source;
+  $('counter').innerHTML = `<b>${ui.step + 1}</b> / ${s.steps.length}`;
+  $('progress').style.width = ((ui.step + 1) / s.steps.length * 100) + '%';
+}
+
+function syncButtons() {
+  const has = ui.story >= 0;
+  $('restartBtn').disabled = !has; $('exitBtn').disabled = !has; $('playBtn').disabled = !has;
+  $('prevBtn').disabled = !has || ui.step <= 0;
+  $('nextBtn').disabled = !has || ui.step >= stories[ui.story].steps.length - 1;
+  $('playBtn').innerHTML = DATA.icons[ui.playing ? 'pause' : 'play'];
+  $('playBtn').setAttribute('aria-label', ui.playing ? 'Pause' : 'Play');
+  document.querySelectorAll('.story-btn').forEach((b, i) => b.setAttribute('aria-pressed', String(i === ui.story)));
+  document.body.classList.toggle('tone-ok', has && stories[ui.story].id === 'trust');
+}
+
+// ------------------------------------------------------------------ packets (value labels live in a screen overlay)
+const live = new Set();   // labels currently on screen: {div, x, y}
+function positionLabels() {
+  for (const L of live) {
+    const [sx, sy] = toScreen(L.x, L.y);
+    L.div.style.transform = `translate(${(sx - L.div.offsetWidth / 2).toFixed(1)}px, ${(sy - 26 - L.div.offsetHeight).toFixed(1)}px)`;
+  }
+}
+const audit = { frames: 0, minLabelPx: Infinity, problems: [] };
+function auditLabel(L) {
+  const r = L.div.getBoundingClientRect();
+  const a = safeArea();
+  audit.frames++;
+  audit.minLabelPx = Math.min(audit.minLabelPx, parseFloat(getComputedStyle(L.div).fontSize));
+  if (r.top < a.top - 14 || r.bottom > a.bottom + 14 || r.left < 0 || r.right > innerWidth) {
+    audit.problems.push(`${stories[ui.story].id}#${ui.step + 1}: moving value "${L.div.textContent}" left the visible area`);
+  }
+}
+function chainPoints(chain) {
+  const pts = [];
+  for (const eid of chain) for (const p of edgeById[eid].points) {
+    const last = pts[pts.length - 1];
+    if (!last || last[0] !== p[0] || last[1] !== p[1]) pts.push(p);
+  }
+  return pts;
+}
+function pointAt(pts, d) {
+  for (let i = 1; i < pts.length; i++) {
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+    const len = Math.hypot(x1 - x0, y1 - y0);
+    if (d <= len || i === pts.length - 1) { const t = len ? Math.min(1, d / len) : 1; return [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t]; }
+    d -= len;
+  }
+  return pts[pts.length - 1];
+}
+async function sendPacket(chain, label, gen) {
+  const pts = chainPoints(chain);
+  let total = 0;
+  for (let i = 1; i < pts.length; i++) total += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+  // if the view is too far out to read the value, follow the transfer first
+  if (view.s < MIN_STEP_SCALE) {
+    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    await flyTo(viewFor({ x: Math.min(...xs) - 160, y: Math.min(...ys) - 200, w: Math.max(...xs) - Math.min(...xs) + 320, h: 400 }, MIN_STEP_SCALE, MAX_STEP_SCALE), gen);
+    if (gen !== G) return false;
+  }
+  const g = el('g', { class: 'packet' }, parts.packetLayer);
+  const c = el('circle', { r: 11, cx: pts[0][0], cy: pts[0][1] }, g);
+  const div = document.createElement('div');
+  const isAi = chain.some((e) => edgeById[e].line === 'ai');
+  div.className = 'pk-label' + (isAi ? ' ai' : '');
+  div.textContent = label;
+  $('overlay').appendChild(div);
+  const L = { div, x: pts[0][0], y: pts[0][1] };
+  live.add(L);
+  positionLabels();
+  const dur = Math.max(1100, Math.min(2100, 650 + total * 2.2));
+  const ok = await animate(dur, (p) => {
+    const [x, y] = pointAt(pts, total * easePacket(p));
+    c.setAttribute('cx', x); c.setAttribute('cy', y);
+    L.x = x; L.y = y;
+    positionLabels();
+    auditLabel(L);
+  }, gen);
+  if (ok) await wait(260, gen);
+  live.delete(L); div.remove(); g.remove();
+  return ok;
+}
+function clearPackets() {
+  for (const L of live) L.div.remove();
+  live.clear();
+  parts.packetLayer.replaceChildren();
+}
+
+// ------------------------------------------------------------------ playing a step
+let stepDone = Promise.resolve();
+async function runStep(k) {
+  const gen = ++G;
+  clearPackets();
+  const s = stories[ui.story];
+  ui.step = k;
+  const st = s.steps[k];
+  setCaption();
+  syncButtons();
+  highlight(st);
+  const before = valuesBefore(ui.story, k);
+  showValues(before);
+  const dest = st.chain ? edgeById[st.chain[st.chain.length - 1]].to : null;
+  const target = viewFor(stepBox(st), MIN_STEP_SCALE, MAX_STEP_SCALE);
+  if (!(await flyTo(target, gen))) return false;
+  for (const id of Object.keys(st.values)) if (id !== dest) setValue(id, st.values[id], true);
+  if (st.chain && !reduced.matches) {
+    if (!(await sendPacket(st.chain, st.label, gen))) return false;
+  }
+  if (dest && st.values[dest] !== undefined) setValue(dest, st.values[dest], true);
+  if (st.count) {
+    const c = st.count;
+    if (reduced.matches) setValue(c.node, finalValue(st, c.node), false);
+    else if (!(await animate(1900, (p) => setValue(c.node, (c.to * p).toFixed(c.decimals) + c.suffix, false), gen))) return false;
+    setValue(c.node, finalValue(st, c.node), true);
+  }
+  return gen === G;
+}
+function readTime(st) { return Math.max(4200, Math.min(10000, 2600 + 40 * (st.title.length + st.text.length))); }
+
+async function go(k, { keepPlaying = true } = {}) {
+  if (ui.story < 0) return;
+  if (!keepPlaying) ui.playing = false;
+  const p = runStep(k);
+  stepDone = p;
+  const finished = await p;
+  if (!finished) return;
+  syncButtons();
+  if (ui.playing) {
+    const gen = G;
+    const ok = await wait(readTime(stories[ui.story].steps[k]), gen);
+    if (!ok || gen !== G || !ui.playing) return;
+    if (k < stories[ui.story].steps.length - 1) go(k + 1);
+    else { ui.playing = false; syncButtons(); }
+  }
+}
+function startStory(i) {
+  ui.story = i;
+  ui.playing = true;
+  syncButtons();
+  $('playBtn').focus({ preventScroll: true });
+  go(0);
+}
+function exitStory() {
+  ++G; clearPackets();
+  ui.story = -1; ui.step = -1; ui.playing = false;
+  highlight(null); showValues({}); setCaption(); syncButtons();
+  flyTo(fitAllView());
+}
+function togglePlay() {
+  if (ui.story < 0) return;
+  ui.playing = !ui.playing;
+  syncButtons();
+  if (ui.playing) {
+    const last = stories[ui.story].steps.length - 1;
+    if (ui.step >= last) go(0); else go(ui.step + 1);
+  } else {
+    // stop the auto-advance but let the current step finish showing its values
+    const k = ui.step;
+    ++G; clearPackets();
+    showValues(valuesBefore(ui.story, k + 1));
+    flyTo(viewFor(stepBox(stories[ui.story].steps[k]), MIN_STEP_SCALE, MAX_STEP_SCALE));
+  }
+}
+function step(delta) {
+  if (ui.story < 0) return;
+  const n = stories[ui.story].steps.length;
+  const k = Math.max(0, Math.min(n - 1, ui.step + delta));
+  if (k === ui.step) return;
+  ui.playing = false;
+  go(k);
+}
+function fitAll() {
+  if (ui.story >= 0 && ui.playing) { ui.playing = false; ++G; clearPackets(); showValues(valuesBefore(ui.story, ui.step + 1)); syncButtons(); }
+  flyTo(fitAllView());
+}
+
+// ------------------------------------------------------------------ controls
+stories.forEach((s, i) => {
+  const b = document.createElement('button');
+  b.className = 'story-btn';
+  b.setAttribute('aria-pressed', 'false');
+  b.innerHTML = `<span class="num">${i + 1}</span>${html(s.button)}`;
+  b.addEventListener('click', () => startStory(i));
+  $('stories').appendChild(b);
+});
+$('restartBtn').innerHTML = DATA.icons['rotate-ccw'];
+$('prevBtn').innerHTML = DATA.icons['skip-back'];
+$('nextBtn').innerHTML = DATA.icons['skip-forward'];
+$('exitBtn').innerHTML = DATA.icons['x'];
+$('fitBtn').innerHTML = DATA.icons['maximize'] + '<span>Fit</span>';
+$('restartBtn').addEventListener('click', () => { if (ui.story >= 0) { ui.playing = true; syncButtons(); go(0); } });
+$('prevBtn').addEventListener('click', () => step(-1));
+$('nextBtn').addEventListener('click', () => step(1));
+$('playBtn').addEventListener('click', togglePlay);
+$('exitBtn').addEventListener('click', exitStory);
+$('fitBtn').addEventListener('click', fitAll);
+
+function currentTheme() {
+  const set = document.documentElement.dataset.theme;
+  if (set) return set;
+  return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+function syncTheme() {
+  const dark = currentTheme() === 'dark';
+  $('themeBtn').innerHTML = DATA.icons[dark ? 'sun' : 'moon'] + `<span>${dark ? 'Day' : 'Night'}</span>`;
+  $('themeBtn').setAttribute('aria-label', dark ? 'Switch to day theme' : 'Switch to night theme');
+}
+$('themeBtn').addEventListener('click', () => {
+  document.documentElement.dataset.theme = currentTheme() === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem('case-story-theme', document.documentElement.dataset.theme); } catch (e) { /* storage blocked */ }
+  syncTheme();
+});
+try { const t = localStorage.getItem('case-story-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) { /* storage blocked */ }
+syncTheme();
+
+document.addEventListener('keydown', (e) => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); if (!e.repeat) togglePlay(); return; }
+  if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+  else if (e.key === 'r' || e.key === 'R') { if (ui.story >= 0) { ui.playing = true; syncButtons(); go(0); } }
+  else if (e.key === 'Escape') { if (ui.story >= 0) exitStory(); }
+  else if (e.key === '0') fitAll();
+});
+// a focused button must not also be "clicked" by the Space key
+document.addEventListener('keyup', (e) => { if (e.key === ' ' || e.code === 'Space') e.preventDefault(); });
+
+// drag to pan, wheel to zoom
+const stage = $('stage');
+let drag = null;
+stage.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0) return;
+  camGen++;
+  drag = { x: e.clientX, y: e.clientY, cx: view.cx, cy: view.cy };
+  stage.setPointerCapture(e.pointerId);
+  stage.classList.add('dragging');
+});
+stage.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  view.cx = drag.cx - (e.clientX - drag.x) / view.s;
+  view.cy = drag.cy - (e.clientY - drag.y) / view.s;
+  applyView();
+});
+const endDrag = () => { drag = null; stage.classList.remove('dragging'); };
+stage.addEventListener('pointerup', endDrag);
+stage.addEventListener('pointercancel', endDrag);
+stage.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  camGen++;
+  const a = safeArea();
+  const k = Math.exp(-e.deltaY * 0.0015);
+  const s2 = Math.max(0.15, Math.min(3, view.s * k));
+  // keep the world point under the cursor still
+  const mx = e.clientX - (a.left + a.right) / 2, my = e.clientY - (a.top + a.bottom) / 2;
+  view.cx += mx / view.s - mx / s2;
+  view.cy += my / view.s - my / s2;
+  view.s = s2;
+  applyView();
+}, { passive: false });
+addEventListener('resize', () => {
+  if (ui.story >= 0 && ui.step >= 0) Object.assign(view, viewFor(stepBox(stories[ui.story].steps[ui.step]), MIN_STEP_SCALE, MAX_STEP_SCALE));
+  else Object.assign(view, fitAllView());
+  applyView();
+});
+
+// ------------------------------------------------------------------ start
+layoutLabels();
+setCaption();
+syncButtons();
+Object.assign(view, fitAllView());
+applyView();
+
+// hooks for the automated check (check.py); harmless for viewers
+window.__cs = {
+  data: DATA, audit, ui, view, safeArea,
+  setSpeed(v) { speed = v; },
+  start(i) { ui.story = i; ui.playing = false; syncButtons(); },
+  async goStep(k) { const p = runStep(k); stepDone = p; return p; },
+  exit: exitStory,
+  geometry() {
+    const lab = {};
+    for (const [id, L] of Object.entries(parts.labels)) {
+      lab[id] = { x: +L.r.getAttribute('x'), y: +L.r.getAttribute('y'), w: +L.r.getAttribute('width'), h: +L.r.getAttribute('height') };
+    }
+    const heads = [...document.querySelectorAll('[data-zone-title]')].map((t) => { const b = t.getBBox(); return { x: b.x - 40, y: b.y, w: b.width + 40, h: b.height }; });
+    return { labels: lab, heads };
+  },
+};
+</script>
+</body>
+</html>

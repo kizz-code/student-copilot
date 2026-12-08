@@ -1,0 +1,403 @@
+{
+ "id": "cmvn1k55o0004cwy05p97decg",
+ "title": "Web Development Learning Roadmap",
+ "goal": "Learn web development to build full-stack web apps",
+ "summary": "This roadmap covers the basics of web development, including HTML, CSS, JavaScript, Git, React, and backend development with Node.js and Express. It is tailored to a beginner with 10 hours of study time per week for 8 weeks, with a focus on practical exercises and real-world projects to reinforce learning.",
+ "totalWeeks": 8,
+ "weeklyHours": 10,
+ "currentLevel": "BEGINNER",
+ "pace": "STEADY",
+ "createdAt": "2026-10-24T23:40:03.996Z",
+ "updatedAt": "2026-10-24T23:40:03.996Z",
+ "progress": {
+  "topicsTotal": 7,
+  "topicsCompleted": 0,
+  "milestonesTotal": 3,
+  "milestonesCompleted": 0,
+  "hoursTotal": 70,
+  "hoursCompleted": 0,
+  "percent": 0
+ },
+ "sourceProject": null,
+ "aiModel": "qwen2.5:3b",
+ "inputs": {
+  "goal": "Learn web development to build full-stack web apps",
+  "learningArea": "Web Development",
+  "currentLevel": "BEGINNER",
+  "existingSkills": [],
+  "studyHours": 10,
+  "studyHoursUnit": "PER_WEEK",
+  "studyDaysPerWeek": 5,
+  "targetDuration": 8,
+  "targetDurationUnit": "WEEKS",
+  "pace": "STEADY",
+  "priorityTopics": []
+ },
+ "adjustments": [
+  "Phase durations were rescaled from 6 to 8 weeks to match your target duration."
+ ],
+ "phases": [
+  {
+   "id": "cmvn1k55o0005cwy0kelj2cla",
+   "order": 0,
+   "title": "Foundations of Web Development",
+   "description": "Learn the basics of HTTP, HTML, CSS, and JavaScript, which are essential for building web applications.",
+   "durationWeeks": 2.5,
+   "objectives": [
+    "Understand the basics of HTTP and how it works with HTML, CSS, and JavaScript.",
+    "Master HTML and CSS for creating responsive and accessible web pages.",
+    "Learn JavaScript fundamentals and how to use it in the browser for interactive web applications."
+   ],
+   "milestoneTitle": "HTML and CSS Mastery",
+   "milestoneDescription": "Complete a project where you use HTML and CSS to design and style a responsive website.",
+   "milestoneCompleted": false,
+   "checkpointType": "REVISION",
+   "checkpointTitle": "Revision of HTML and CSS",
+   "checkpointDescription": "Review and test your knowledge of HTML and CSS to ensure you have a solid foundation.",
+   "topics": [
+    {
+     "id": "cmvn1k55o0006cwy0pqwaz9lm",
+     "order": 0,
+     "title": "HTTP and HTML",
+     "description": "Learn about HTTP requests and responses, URLs, and how HTML documents are structured.",
+     "estimatedHours": 10,
+     "subtopics": [
+      "HTTP requests",
+      "URLs",
+      "HTML structure"
+     ],
+     "exercise": "Create a simple HTML page with semantic elements.",
+     "resources": [
+      {
+       "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP",
+       "type": "DOCUMENTATION",
+       "title": "MDN: HTTP",
+       "curated": true
+      },
+      {
+       "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+       "type": "COURSE",
+       "title": "MDN: Learn web development",
+       "curated": true
+      },
+      {
+       "url": "https://developer.mozilla.org/en-US/docs/Web/HTML",
+       "type": "DOCUMENTATION",
+       "title": "MDN: HTML reference and guides",
+       "curated": true
+      },
+      {
+       "url": "https://www.w3schools.com/html/",
+       "type": "COURSE",
+       "title": "W3Schools HTML tutorial",
+       "curated": true
+      },
+      {
+       "url": "https://www.frontendmentor.io/challenges",
+       "type": "PRACTICE",
+       "title": "Frontend Mentor challenges",
+       "curated": true
+      }
+     ],
+     "completed": false,
+     "completedAt": null
+    },
+    {
+     "id": "cmvn1k55o0007cwy0bpf8a3a7",
+     "order": 1,
+     "title": "CSS Fundamentals",
+     "description": "Master CSS selectors, box model, and basic layout techniques like Flexbox and Grid.",
+     "estimatedHours": 10,
+     "subtopics": [
+      "Selectors",
+      "Box model",
+      "Flexbox",
+      "Grid"
+     ],
+     "exercise": "Design a responsive layout using Flexbox and Grid.",
+     "resources": [
+      {
+       "url": "https://web.dev/learn/css",
+       "type": "COURSE",
+       "title": "web.dev: Learn CSS",
+       "curated": true
+      },
+      {
+       "url": "https://developer.mozilla.org/en-US/docs/Web/CSS",
+       "type": "DOCUMENTATION",
+       "title": "MDN: CSS",
+       "curated": true
+      },
+      {
+       "url": "https://www.w3schools.com/css/",
+       "type": "COURSE",
+       "title": "W3Schools CSS tutorial",
+       "curated": true
+      },
+      {
+       "url": "https://www.frontendmentor.io/challenges",
+       "type": "PRACTICE",
+       "title": "Frontend Mentor challenges",
+       "curated": true
+      },
+      {
+       "url": "https://www.freecodecamp.org/learn",
+       "type": "COURSE",
+       "title": "freeCodeCamp curriculum",
+       "curated": true
+      }
+     ],
+     "completed": false,
+     "completedAt": null
+    },
+    {
+     "id": "cmvn1k55o0008cwy03r1426x4",
+     "order": 2,
+     "title": "JavaScript Basics",
+     "description": "Learn about variables, data types, functions, arrays, and objects in JavaScript.",
+     "estimatedHours": 10,
+     "subtopics": [
+      "Variables",
+      "Data types",
+      "Functions",
+      "Arrays",
+      "Objects"
+     ],
+     "exercise": "Write a simple JavaScript program that uses arrays and objects.",
+     "resources": [
+      {
+       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
+       "type": "DOCUMENTATION",
+       "title": "MDN: JavaScript guide",
+       "curated": true
+      },
+      {
+       "url": "https://javascript.info/",
+       "type": "COURSE",
+       "title": "The Modern JavaScript Tutorial (javascript.info)",
+       "curated": true
+      },
+      {
+       "url": "https://www.w3schools.com/js/",
+       "type": "COURSE",
+       "title": "W3Schools JavaScript tutorial",
+       "curated": true
+      },
+      {
+       "url": "https://www.theodinproject.com/paths",
+       "type": "COURSE",
+       "title": "The Odin Project",
+       "curated": true
+      },
+      {
+       "url": "https://www.freecodecamp.org/learn",
+       "type": "COURSE",
+       "title": "freeCodeCamp curriculum",
+       "curated": true
+      }
+     ],
+     "completed": false,
+     "completedAt": null
+    }
+   ]
+  },
+  {
+   "id": "cmvn1k55o0009cwy0vbeylmcd",
+   "order": 1,
+   "title": "Building Interactive Web Applications",
+   "description": "Learn how to use JavaScript in the browser, including DOM manipulation, events, and Fetch API.",
+   "durationWeeks": 2.5,
+   "objectives": [
+    "Use JavaScript to manipulate the Document Object Model (DOM) and handle user events.",
+    "Understand the Fetch API and how to use it to make HTTP requests.",
+    "Learn about asynchronous programming with async/await and promises."
+   ],
+   "milestoneTitle": "Interactive Web Application",
+   "milestoneDescription": "Create a simple interactive web application using JavaScript to manipulate the DOM and handle user events.",
+   "milestoneCompleted": false,
+   "checkpointType": "REVISION",
+   "checkpointTitle": "Revision of JavaScript Basics",
+   "checkpointDescription": "Review and test your knowledge of JavaScript fundamentals to ensure you have a solid foundation.",
+   "topics": [
+    {
+     "id": "cmvn1k55o000acwy0rac5ncsk",
+     "order": 0,
+     "title": "JavaScript in the Browser",
+     "description": "Learn how to use JavaScript in the browser, including DOM manipulation and handling user events.",
+     "estimatedHours": 10,
+     "subtopics": [
+      "DOM manipulation",
+      "Events",
+      "Fetch API"
+     ],
+     "exercise": "Create a simple web application where users can interact with a form.",
+     "resources": [
+      {
+       "url": "https://javascript.info/",
+       "type": "COURSE",
+       "title": "The Modern JavaScript Tutorial (javascript.info)",
+       "curated": true
+      },
+      {
+       "url": "https://www.w3schools.com/js/",
+       "type": "COURSE",
+       "title": "W3Schools JavaScript tutorial",
+       "curated": true
+      },
+      {
+       "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+       "type": "COURSE",
+       "title": "MDN: Learn web development",
+       "curated": true
+      },
+      {
+       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
+       "type": "DOCUMENTATION",
+       "title": "MDN: JavaScript guide",
+       "curated": true
+      },
+      {
+       "url": "https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model",
+       "type": "DOCUMENTATION",
+       "title": "MDN: DOM introduction",
+       "curated": true
+      }
+     ],
+     "completed": false,
+     "completedAt": null
+    },
+    {
+     "id": "cmvn1k55o000bcwy01otledkc",
+     "order": 1,
+     "title": "Fetch API and Asynchronous Programming",
+     "description": "Learn how to use the Fetch API to make HTTP requests and how to handle asynchronous programming with async/await and promises.",
+     "estimatedHours": 10,
+     "subtopics": [
+      "Fetch API",
+      "Asynchronous programming",
+      "Promises"
+     ],
+     "exercise": "Create a web application that fetches data from an API and displays it on the page.",
+     "resources": [
+      {
+       "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch",
+       "type": "DOCUMENTATION",
+       "title": "MDN: Using the Fetch API",
+       "curated": true
+      },
+      {
+       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
+       "type": "DOCUMENTATION",
+       "title": "MDN: JavaScript guide",
+       "curated": true
+      },
+      {
+       "url": "https://javascript.info/",
+       "type": "COURSE",
+       "title": "The Modern JavaScript Tutorial (javascript.info)",
+       "curated": true
+      }
+     ],
+     "completed": false,
+     "completedAt": null
+    }
+   ]
+  },
+  {
+   "id": "cmvn1k55o000ccwy053pwyqwz",
+   "order": 2,
+   "title": "Version Control and Collaboration",
+   "description": "Learn how to use Git and GitHub for version control and collaboration, and how to deploy a full-stack web application.",
+   "durationWeeks": 2.5,
+   "objectives": [
+    "Understand the basics of Git and GitHub, including commits, branches, and merging.",
+    "Learn how to deploy a full-stack web application to a production environment.",
+    "Understand the basics of REST API design and how to use it with Node.js and Express."
+   ],
+   "milestoneTitle": "Git and GitHub Mastery",
+   "milestoneDescription": "Complete a project where you use Git and GitHub to manage a full-stack web application.",
+   "milestoneCompleted": false,
+   "checkpointType": "REVISION",
+   "checkpointTitle": "Revision of Git and GitHub",
+   "checkpointDescription": "Review and test your knowledge of Git and GitHub to ensure you have a solid foundation.",
+   "topics": [
+    {
+     "id": "cmvn1k55o000dcwy0y3rnofpx",
+     "order": 0,
+     "title": "Git and GitHub Basics",
+     "description": "Learn the basics of Git and GitHub, including how to use Git commands and how to collaborate with others using GitHub.",
+     "estimatedHours": 10,
+     "subtopics": [
+      "Git commands",
+      "GitHub workflow",
+      "Branching and merging"
+     ],
+     "exercise": "Create a Git repository and collaborate on a project with a partner.",
+     "resources": [
+      {
+       "url": "https://www.w3schools.com/git/",
+       "type": "COURSE",
+       "title": "W3Schools Git tutorial",
+       "curated": true
+      },
+      {
+       "url": "https://git-scm.com/book/en/v2",
+       "type": "BOOK",
+       "title": "Pro Git book",
+       "curated": true
+      }
+     ],
+     "completed": false,
+     "completedAt": null
+    },
+    {
+     "id": "cmvn1k55o000ecwy00zhlfytu",
+     "order": 1,
+     "title": "Node.js and Express Backend",
+     "description": "Learn how to use Node.js and Express to create a backend for a full-stack web application.",
+     "estimatedHours": 10,
+     "subtopics": [
+      "Node.js modules",
+      "REST API design",
+      "Routing and middleware"
+     ],
+     "exercise": "Create a REST API using Node.js and Express that interacts with a database.",
+     "resources": [
+      {
+       "url": "https://nodejs.org/learn/getting-started/introduction-to-nodejs",
+       "type": "DOCUMENTATION",
+       "title": "Node.js: Learn",
+       "curated": true
+      },
+      {
+       "url": "https://expressjs.com/en/guide/routing/",
+       "type": "DOCUMENTATION",
+       "title": "Express: Routing guide",
+       "curated": true
+      },
+      {
+       "url": "https://www.w3schools.com/nodejs/",
+       "type": "COURSE",
+       "title": "W3Schools Node.js tutorial",
+       "curated": true
+      },
+      {
+       "url": "https://www.theodinproject.com/paths",
+       "type": "COURSE",
+       "title": "The Odin Project",
+       "curated": true
+      },
+      {
+       "url": "https://roadmap.sh/backend",
+       "type": "ARTICLE",
+       "title": "roadmap.sh: Backend roadmap",
+       "curated": true
+      }
+     ],
+     "completed": false,
+     "completedAt": null
+    }
+   ]
+  }
+ ]
+}

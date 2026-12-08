@@ -1,0 +1,12 @@
+.env
+.env.local
+.pgdata
+.pgdata-test
+.model-cache
+*.log
+node_modules
+.next
+dist
+coverage
+*.tsbuildinfo
+dist-vercel
