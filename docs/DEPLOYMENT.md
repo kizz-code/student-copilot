@@ -141,7 +141,11 @@ The app's built-in default, `gemini-2.5-flash`, returns "no longer available to 
 
 ## Redeploying
 
-Deploys are made from this folder with the Vercel CLI, signed in as `kizz-code`. The folder is not a working git repository, so there are no automatic deploys from git pushes. `.vercel/project.json` at the repository root links the folder to the API project.
+Both Vercel projects are connected to the GitHub repository [kizz-code/student-copilot](https://github.com/kizz-code/student-copilot). **Every push to `main` deploys both projects to production**, and every push to another branch, or pull request, gets a preview deployment. Each project builds from its own root directory (`apps/api`, `apps/web`), as configured in Vercel.
+
+Preview deployments use their own `*.vercel.app` addresses, which are not in `WEB_ORIGIN`, so signing in or other writes on a preview may be refused with "Cross-origin request blocked". Test on production, or add the preview address to `WEB_ORIGIN` for the API's Preview environment.
+
+To deploy by hand without pushing, use the Vercel CLI, signed in as `kizz-code`. `.vercel/project.json` at the repository root (gitignored) links the folder to the API project.
 
 API (run from the repository root):
 
@@ -155,7 +159,7 @@ Web (run from the repository root; the two variables point the CLI at the web pr
 $env:VERCEL_ORG_ID="team_HZl7wGloxkMTGS4Xdtcx4hVq"; $env:VERCEL_PROJECT_ID="prj_Q8vc2upLeVoI63nT1IIApY4UL9yb"; vercel deploy --prod --yes; Remove-Item Env:VERCEL_ORG_ID, Env:VERCEL_PROJECT_ID
 ```
 
-Redeploy the API when anything under `apps/api` or `packages/shared` changes, and the web when anything under `apps/web` or `packages/shared` changes. After changing an environment variable, redeploy that project; running deployments keep the old values.
+After changing an environment variable, redeploy that project (from the Deployments tab, or with the command above); running deployments keep the old values.
 
 After a deploy, check the status endpoint. It should report `"provider":"gemini"`, `"mode":"live"` and `"database":"ok"`:
 
