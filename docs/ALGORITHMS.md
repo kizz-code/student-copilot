@@ -46,7 +46,7 @@ Questions are generated only from the selected chunks. The model is asked for ab
 4. its source excerpt must be grounded in the document (next section);
 5. it must not repeat an earlier question (compared after normalisation).
 
-Questions that fail are excluded, not the whole quiz. If fewer than the requested number survive, one more request asks for the missing number plus two, listing the questions already kept so they are not repeated. Fewer than 3 valid questions (or fewer than requested, when fewer than 3 were requested) is reported as an AI error. For mixed quizzes the result is interleaved two multiple-choice questions to one short-answer question, so a truncated quiz still has both types.
+Questions that fail are excluded, not the whole quiz. If fewer than the requested number survive, one more request asks for the missing number plus two, listing the questions already kept so they are not repeated. If that second request itself fails (for example, the AI service is rate limited), the quiz is still created from the questions already kept, as long as they meet the minimum below. Fewer than 3 valid questions (or fewer than requested, when fewer than 3 were requested) is reported as an AI error. For mixed quizzes the result is interleaved two multiple-choice questions to one short-answer question, so a truncated quiz still has both types.
 
 ## Grounding
 

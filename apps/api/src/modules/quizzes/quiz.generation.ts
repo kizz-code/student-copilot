@@ -130,10 +130,17 @@ export async function generateQuizQuestions(text: string, docKeyConcepts: string
     if (first.keyConcepts.length) keyConcepts = first.keyConcepts;
   }
 
+  const minimumQuestions = Math.min(3, config.questionCount);
+
   // Controlled retry for the missing questions.
   if (valid.length < config.questionCount) {
     const missing = config.questionCount - valid.length;
-    const second = await ask(missing + 2, valid);
+    const second = await ask(missing + 2, valid).catch((error: unknown) => {
+      // A failed retry must not discard a quiz that is already usable.
+      if (!(error instanceof AiError) || valid.length < minimumQuestions) throw error;
+      console.warn(`[quiz] retry failed (${error.code}); keeping ${valid.length} valid question(s)`);
+      return null;
+    });
     if (second) {
       const outcome = validateQuizQuestions(second.questions, config.format, sourceText, valid);
       valid = [...valid, ...outcome.valid];
@@ -144,7 +151,7 @@ export async function generateQuizQuestions(text: string, docKeyConcepts: string
   if (excluded.length) {
     console.warn(`[quiz] excluded ${excluded.length} invalid question(s): ${excluded.slice(0, 3).map((e) => e.reason).join(' | ')}`);
   }
-  if (valid.length < Math.min(3, config.questionCount)) {
+  if (valid.length < minimumQuestions) {
     throw new AiError(
       'AI_INVALID_OUTPUT',
       'The AI service could not produce enough valid questions grounded in this document. Material with more explanatory text usually works better.',
